@@ -1,0 +1,15 @@
+# paje — Boiuna neutral benchmark arena and paired autoresearch (Bun/TS + mise, zero Python)
+# Alpha skeleton; bench/autoresearch migrates from llm-homelab/bench in v0.2.
+
+[tools]
+bun = "1.5.0"
+gitleaks = "8.28.0"
+actionlint = "1.7.12"
+
+[tasks.secret-scan]
+description = "Scan repository working tree for secrets with gitleaks"
+run = "gitleaks detect --no-git --source ."
+
+[tasks.check]
+description = "Alpha hygiene check (paired bench suites attach in v0.2)"
+depends = ["secret-scan"]

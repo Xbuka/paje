@@ -1,0 +1,35 @@
+schema_version: milestone/1
+id: PAJ-M-ALPHA
+version: alpha
+kind: capacity
+repo: paje
+scope: repo
+parent_milestone: QUI-M-ALPHA
+title: Clean Bun/TS Foundation for Neutral Arena
+objective: Establish the zero-Python paje repository skeleton, governance docs, mise config, and OpenTofu registration ready for benchmark and autoresearch migration in v0.2.
+depends_on: []
+in_scope:
+  - Maintain clean OKF Intent, Vision, and Milestone contracts referencing quilombo
+  - Prepare minimal Bun/TS + mise.toml skeleton and .gitignore (benchmark dumps out of git)
+  - Document migration boundary from llm-homelab/bench (converting legacy Python scripts to Bun/TS)
+out_of_scope:
+  - Any Python runtime dependency (Python stays strictly in tempo)
+  - Copying raw benchmark artifacts or running GPU sweeps during alpha (starts in v0.2)
+exit_criteria:
+  - id: EC-1
+    statement: Repo passes quilombo schema and hygiene checks with zero Python files, dumps, or local paths
+    metric: foundation_hygiene_pass
+    threshold: "100%"
+    proof: schema validation plus git ls-files audit
+nfr_tradeoffs:
+  improves:
+    - Strict stack purity (Bun/TS + mise only) before migrating bench code
+  degrades:
+    - Paired benchmarks remain in legacy llm-homelab until v0.2
+  mitigation: Reuse ar.ts directly in v0.2 and port remaining scripts cleanly.
+specs: []
+status: done
+related:
+  - docs/intent.md
+  - docs/vision/VISION.md
+updated: "2026-12-28"
