@@ -1,0 +1,37 @@
+schema_version: milestone/1
+id: PAJ-M-V0.2
+version: v0.2
+kind: improvement
+repo: paje
+scope: repo
+parent_milestone: LAG-M-V0.2
+title: Neutral Paired Arena, A/A Calibration & $0 Autoresearch (Bun/TS)
+objective: Port llm-homelab/bench/autoresearch (ar.ts) to pure Bun/TS + mise (zero Python), emit bench_ab/1 reports and Bench A-B HTML PR Artifacts, run $0 config regression evals, and drive paired autoresearch for saci noul criteria/thresholds with judge_under_classification == 0.
+depends_on:
+  - PAJ-M-ALPHA
+in_scope:
+  - Upgrade CI/release workflows to Node-24 SHAs and add copilot-instructions.md
+  - Port paired_bench, A/A noise calibration, min_gain, and 8 confirmation gates (ar.ts) to Bun/TS (zero Python)
+  - Emit bench_ab/1 reports and Bench A-B embedded_html PR Artifacts
+  - Add $0 config regression evals and saci noul criteria/threshold paired autoresearch against holdout gold sets
+out_of_scope:
+  - Any Python scripts or runtime dependencies (Python stays strictly in tempo)
+  - Hardcoding engine- or harness-specific shortcuts into the neutral oracle
+exit_criteria:
+  - id: EC-1
+    statement: One real A/A calibration and keep/discard run passes all 8 gates with valid bench_ab/1 output and Bench A-B HTML PR Artifact
+    metric: aa_and_keep_discard_pass
+    threshold: "100%"
+    proof: bun test and Bench A-B embedded_html PR Artifact
+nfr_tradeoffs:
+  improves:
+    - Rigorous statistical keep/discard decisions at $0 marginal cost with zero Python sprawl
+  degrades:
+    - Porting legacy Python helper scripts from llm-homelab/bench requires upfront Bun/TS work
+  mitigation: Reuse ar.ts directly and keep contract tests 100% offline.
+specs: []
+status: active
+related:
+  - docs/intent.md
+  - docs/vision/VISION.md
+updated: "2026-12-28"
