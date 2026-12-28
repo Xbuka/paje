@@ -28,7 +28,7 @@ nfr_tradeoffs:
     - Paired benchmarks remain in legacy llm-homelab until v0.2
   mitigation: Reuse ar.ts directly in v0.2 and port remaining scripts cleanly.
 specs: []
-status: active
+status: done
 related:
   - docs/intent.md
   - docs/vision/VISION.md
