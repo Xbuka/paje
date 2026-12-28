@@ -1,18 +1,20 @@
 # Copilot Code Review Instructions — `paje`
 
-Follow the shared policy in `Xbuka/lago/REVIEW.md` (`ref: main`). Humans remain accountable for merge approval; automated findings are advisory.
+Follow `Xbuka/lago/REVIEW.md` and `Xbuka/lago/docs/standards/APP_PRACTICES.md` (`LAG-STD-001`). Humans remain accountable for merge approval; automated findings are advisory.
 
 ## Repository Role & Invariants
-- **`paje`** is the neutral benchmark arena and paired autoresearch runner built with **Bun/TS + `mise`**.
-- **Strict zero-Python invariant:** never introduce Python scripts, `pyproject.toml`, or Python dependencies here (ML/data lives in `tempo`).
-- **Benchmark integrity:** keep paired A/A calibration, `min_gain`, and keep/discard decisions honest, reproducible, and free of synthetic scores.
-- **Zero secrets, API keys, or local home paths** in committed code, configs, or benchmark artifacts.
+- **Neutral benchmark arena & paired autoresearch runner** (`paired_bench`, A/A noise calibration, `min_gain`, 8 confirmation gates).
+- **Strict stack boundary: Bun/TS + `mise` ONLY — ZERO Python** (`tempo` is the sole Python repo).
+- **Neutral oracle:** never hardcode engine- or harness-specific shortcuts.
+- **Schema contract:** validate reports against `lago/schemas/bench_ab.schema.json` (`bench_ab/1`).
+- **Zero secrets, raw benchmark dumps, or local home paths** in git.
+- **HITL surfaces strictly in PR Artifacts** (`Contract`, `Proof`, `Review`, `Decisions`, plus `Bench A-B` `embedded_html` for `bench`/`perf` labels).
 
 ## Passes (Tag Every Finding)
-- **Bugs:** biased pairing, non-deterministic seeds, flawed `min_gain`/A-A math, silent benchmark failures, missing fail-closed exits.
-- **Security:** secret/key leakage, unsandboxed command execution, local home paths, workflow permission widening.
-- **Compliance:** diff matches `Contract` (Intent, Spec, ACs, AST anchors, `verify_layers`), `lago/REVIEW.md`, zero-Python boundary, and `lago/docs/glossary.yaml` terminology.
+- **Bugs:** broken A/A noise math, missing gate enforcement, nondeterministic keep/discard decisions.
+- **Security:** secret/path leaks, unsafe shell interpolation, Python creeping into `paje`.
+- **Compliance:** diff matches `Contract`, `lago/REVIEW.md`, and `APP_PRACTICES.md`.
 
 ## Severity & Noise Cap
-- Distinguish **Important** vs **Nit**; report at most **5 nits** per pull request and summarize extras as a count.
-- Do **not** report formatting/lint issues already enforced by CI, generated files, lockfiles, or `.storage/`.
+- Distinguish **Important** vs **Nit**; cap at **5 nits** per PR.
+- Do not report formatting/lint issues enforced by CI or `gitleaks`.
