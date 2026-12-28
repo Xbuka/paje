@@ -1,0 +1,5 @@
+.storage/
+node_modules/
+results/
+*.png
+.DS_Store
