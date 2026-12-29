@@ -32,7 +32,7 @@ nfr_tradeoffs:
 specs:
   - PAJ-S-001
   - PAJ-S-002
-status: active
+status: done
 related:
   - docs/intent.md
   - docs/vision/VISION.md
