@@ -13,6 +13,14 @@ run = "bun test"
 description = "Run neutral paired benchmark & autoresearch CLI"
 run = "bun src/ar/cli.ts"
 
+[tasks.config-eval]
+description = "Run $0 config regression evals (AGENTS.md, REVIEW.md, skills, capi)"
+run = "bun src/saci_ar/cli.ts config-eval"
+
+[tasks.saci-ar]
+description = "Run saci noul criteria/threshold paired autoresearch CLI"
+run = "bun src/saci_ar/cli.ts saci-ar"
+
 [tasks.lint-workflows]
 description = "Lint GitHub Actions workflows with actionlint"
 run = "actionlint .github/workflows/*.yml"

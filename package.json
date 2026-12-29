@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "bun test",
-    "ar": "bun src/ar/cli.ts"
+    "ar": "bun src/ar/cli.ts",
+    "saci-ar": "bun src/saci_ar/cli.ts"
   }
 }
