@@ -29,7 +29,9 @@ nfr_tradeoffs:
   degrades:
     - Porting legacy Python helper scripts from llm-homelab/bench requires upfront Bun/TS work
   mitigation: Reuse ar.ts directly and keep contract tests 100% offline.
-specs: []
+specs:
+  - PAJ-S-001
+  - PAJ-S-002
 status: active
 related:
   - docs/intent.md

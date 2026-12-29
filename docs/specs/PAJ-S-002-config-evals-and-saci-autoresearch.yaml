@@ -1,0 +1,66 @@
+schema_version: spec/1
+id: PAJ-S-002
+repo: paje
+app: arena
+milestone: PAJ-M-V0.2
+title: Dollar-zero config regression evals and saci noul paired autoresearch
+why: Protecting Boiuna agent instructions, review policy, skills, and capi RED-first frozen-test locks against silent regressions — and improving saci noul criteria and pass thresholds without increasing under-classifications — requires reproducible $0 evaluations over swappable HTTP ports against holdout gold sets.
+delivery: approved
+risk_class: medium
+owner_only: false
+depends_on:
+  - PAJ-S-001
+in_scope:
+  - Swappable InferencePort with centralized redaction and CapoeiraHttpAdapter targeting loopback port 8011 at $0 marginal cost
+  - Deterministic and $0 model-backed config regression evals for AGENTS.md, REVIEW.md, SKILL.md frontmatter, and capi RED-first tests_frozen rules
+  - Swappable NoulJudgePort (JevNoulAdapter defaulting to jev-1.13-free and CapoeiraNoulAdapter on loopback port 8011) with fail-closed probability parsing
+  - Stratified holdout gold-set paired autoresearch optimizing saci noul params.criteria and pass_threshold with hard invariant judge_under_classification == 0
+  - CLI subcommands wired into mise.toml and full offline mock-HTTP contract suites
+out_of_scope:
+  - Any Python scripts, vendor SDKs, or Ollama dependencies
+  - Enabling blocking judge gating without human sign-off
+  - Auto-merging candidate rubric or config mutations
+anchors:
+  - path: src/evals/inference_port.ts
+    symbol: CapoeiraHttpAdapter
+    kind: class
+  - path: src/evals/config_eval.ts
+    symbol: runConfigRegressionEvals
+    kind: function
+  - path: src/saci_ar/noul_port.ts
+    symbol: buildNoulQuestions
+    kind: function
+  - path: src/saci_ar/optimizer.ts
+    symbol: runSaciPairedAutoresearch
+    kind: function
+  - path: src/saci_ar/cli.ts
+    symbol: main
+    kind: function
+verify_layers:
+  - unit
+  - contract
+  - security
+  - ci
+acs:
+  - id: AC-1
+    layer: contract
+    statement: Config regression evals validate AGENTS.md, REVIEW.md, SKILL.md, and capi RED-first tests_frozen rules deterministically and over mock loopback CapoeiraHttpAdapter with secret/path redaction and $0 marginal cost
+    oracle: Offline tests verify pass/fail detection, redaction, and fail-closed HTTP/JSON handling
+    recipe: bun test
+    threshold: "100% pass and 0 unredacted leaks"
+  - id: AC-2
+    layer: contract
+    statement: saci noul paired autoresearch evaluates baseline and criteria/threshold candidate mutations against holdout gold sets and forces decision discard whenever judge_under_classification >= 1 regardless of accuracy gain
+    oracle: Offline mock-HTTP tests verify holdout split, forced discard on under-classification, and keep only when gain >= min_gain with zero under-classifications
+    recipe: bun test
+    threshold: "0 kept candidates with judge_under_classification > 0"
+  - id: AC-3
+    layer: security
+    statement: JevNoulAdapter fails closed when API key is missing on non-loopback endpoints, and emitted bench_ab/1 JSON and Bench A-B HTML pass schema, security, actionlint, and gitleaks checks
+    oracle: Unit tests, gitleaks, and actionlint exit 0 with zero findings
+    recipe: bun test && actionlint .github/workflows/*.yml
+    threshold: "0 failures, 0 findings, and 0 leaks"
+tasks:
+  - PAJ-T-002-01
+  - PAJ-T-002-02
+updated: "2026-12-28"

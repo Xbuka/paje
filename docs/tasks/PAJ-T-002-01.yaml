@@ -1,0 +1,29 @@
+schema_version: task/1
+id: PAJ-T-002-01
+spec: PAJ-S-002
+milestone: PAJ-M-V0.2
+repo: paje
+title: Add $0 config regression evals over CapoeiraHttpAdapter
+objective: Implement InferencePort with centralized redaction and CapoeiraHttpAdapter targeting loopback port 8011, plus deterministic and model-backed regression evals for AGENTS.md, REVIEW.md, SKILL.md, and capi rules with offline mock-HTTP tests.
+executor_hint: claude
+acs:
+  - AC-1
+anchors:
+  - path: src/evals/inference_port.ts
+    symbol: CapoeiraHttpAdapter
+    kind: class
+  - path: src/evals/config_eval.ts
+    symbol: runConfigRegressionEvals
+    kind: function
+touch:
+  - src/evals/inference_port.ts
+  - src/evals/config_eval.ts
+  - tests/config_eval.test.ts
+  - docs/tasks/PAJ-T-002-01.yaml
+tests_frozen: []
+verify_commands:
+  - bun test
+  - gitleaks detect --no-git --source . --config .gitleaks.toml --no-banner --redact
+done_when: All 4 config regression eval suites and mock loopback CapoeiraHttpAdapter tests pass with centralized redaction and zero Python.
+max_diff_lines: 700
+updated: "2026-12-28"

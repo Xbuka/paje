@@ -1,0 +1,42 @@
+schema_version: task/1
+id: PAJ-T-001-02
+spec: PAJ-S-001
+milestone: PAJ-M-V0.2
+repo: paje
+title: Add bench_ab/1 validator, Bench A-B HTML renderer, CLI, CI, and tests
+objective: Add src/bench_ab/schema.ts, src/bench_ab/render_html.ts, src/ar/cli.ts, offline test suites, package.json, mise.toml tasks, adlc-and-test CI job, and ShellCheck SC2035 release workflow fix.
+executor_hint: claude
+acs:
+  - AC-1
+  - AC-2
+  - AC-3
+anchors:
+  - path: src/bench_ab/schema.ts
+    symbol: validateBenchABReport
+    kind: function
+  - path: src/bench_ab/render_html.ts
+    symbol: renderBenchABHtml
+    kind: function
+  - path: src/ar/cli.ts
+    symbol: main
+    kind: function
+touch:
+  - package.json
+  - mise.toml
+  - .github/workflows/ci.yml
+  - .github/workflows/release.yml
+  - src/bench_ab/schema.ts
+  - src/bench_ab/render_html.ts
+  - src/ar/cli.ts
+  - tests/ar_validators.test.ts
+  - tests/paired_bench_and_gates.test.ts
+  - docs/specs/PAJ-S-001-paired-bench-aa-calibration-and-gates.yaml
+  - docs/tasks/PAJ-T-001-02.yaml
+tests_frozen: []
+verify_commands:
+  - bun test
+  - actionlint .github/workflows/*.yml
+  - gitleaks detect --no-git --source . --config .gitleaks.toml --no-banner --redact
+done_when: EC-1 CLI self-test emits valid bench_ab/1 JSON and safe Bench A-B HTML, all tests pass, and CI passes with zero annotations.
+max_diff_lines: 700
+updated: "2026-12-28"

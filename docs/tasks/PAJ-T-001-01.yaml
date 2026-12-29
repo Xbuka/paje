@@ -1,0 +1,36 @@
+schema_version: task/1
+id: PAJ-T-001-01
+spec: PAJ-S-001
+milestone: PAJ-M-V0.2
+repo: paje
+title: Port ar.ts core types, A/A stats, validators, gates, paired runner, and proxy
+objective: Split llm-homelab/bench/autoresearch/ar.ts into cohesive Bun/TS modules under src/ar/ with pure A/A calibration, 8 PACK_GATES runner, ABBA paired bench over BenchArmPort, and loopback proposer proxy (zero Python).
+executor_hint: claude
+acs:
+  - AC-1
+  - AC-2
+anchors:
+  - path: src/ar/stats.ts
+    symbol: calibrateAA
+    kind: function
+  - path: src/ar/paired.ts
+    symbol: runPairedBench
+    kind: function
+  - path: src/ar/gates.ts
+    symbol: runAllConfirmationGates
+    kind: function
+touch:
+  - src/ar/types.ts
+  - src/ar/stats.ts
+  - src/ar/validators.ts
+  - src/ar/gates.ts
+  - src/ar/paired.ts
+  - src/ar/proxy.ts
+  - docs/tasks/PAJ-T-001-01.yaml
+tests_frozen: []
+verify_commands:
+  - bun test
+  - gitleaks detect --no-git --source . --config .gitleaks.toml --no-banner --redact
+done_when: All modular src/ar/ files compile cleanly under Bun with zero Python invocations and every file <= 750 lines.
+max_diff_lines: 700
+updated: "2026-12-28"
