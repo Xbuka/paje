@@ -1,0 +1,38 @@
+schema_version: task/1
+id: PAJ-T-002-02
+spec: PAJ-S-002
+milestone: PAJ-M-V0.2
+repo: paje
+title: Add saci noul criteria/threshold paired autoresearch runner and CLI
+objective: Implement NoulJudgePort (JevNoulAdapter and CapoeiraNoulAdapter), stratified holdout paired optimizer enforcing judge_under_classification == 0, CLI wired in mise.toml, and offline tests emitting bench_ab/1 and Bench A-B HTML.
+executor_hint: claude
+acs:
+  - AC-2
+  - AC-3
+anchors:
+  - path: src/saci_ar/noul_port.ts
+    symbol: buildNoulQuestions
+    kind: function
+  - path: src/saci_ar/optimizer.ts
+    symbol: runSaciPairedAutoresearch
+    kind: function
+  - path: src/saci_ar/cli.ts
+    symbol: main
+    kind: function
+touch:
+  - src/saci_ar/noul_port.ts
+  - src/saci_ar/optimizer.ts
+  - src/saci_ar/cli.ts
+  - tests/saci_autoresearch.test.ts
+  - mise.toml
+  - package.json
+  - docs/specs/PAJ-S-002-config-evals-and-saci-autoresearch.yaml
+  - docs/tasks/PAJ-T-002-02.yaml
+tests_frozen: []
+verify_commands:
+  - bun test
+  - actionlint .github/workflows/*.yml
+  - gitleaks detect --no-git --source . --config .gitleaks.toml --no-banner --redact
+done_when: Holdout paired autoresearch enforces judge_under_classification == 0, emits validated bench_ab/1 JSON and Bench A-B HTML, and all checks exit 0.
+max_diff_lines: 700
+updated: "2026-12-28"

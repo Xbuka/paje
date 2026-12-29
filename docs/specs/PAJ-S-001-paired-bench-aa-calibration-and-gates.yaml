@@ -1,0 +1,69 @@
+schema_version: spec/1
+id: PAJ-S-001
+repo: paje
+app: arena
+milestone: PAJ-M-V0.2
+title: Neutral paired_bench, A/A noise calibration, min_gain, 8 gates, and Bench A-B HTML
+why: Separating real performance or quality improvements from hardware and sampling noise requires a vendor-neutral Bun/TS arena with A/A noise calibration, min_gain gating, 8 confirmation gates, validated bench_ab/1 output, and self-contained Bench A-B HTML PR Artifacts without any Python dependencies.
+delivery: approved
+risk_class: medium
+owner_only: false
+depends_on: []
+in_scope:
+  - Modular Bun/TS port of llm-homelab autoresearch validators, clock-drift guard, 2-stage funnel, diversity prompt enhancer, and loopback proposer proxy (zero Python)
+  - A/A noise calibration (max abs pair gain, p95, min_gain, recommended reps with 0 false positives) and paired ABBA runner over swappable BenchArmPort targeting capoeira on loopback port 8011
+  - Exact 8 PACK_GATES confirmation runner via GateRunnerPort with CargoGateRunner using /tmp/capoeira-gpu.lock and zero Python
+  - Fail-closed bench_ab/1 schema validator matching lago/schemas/bench_ab.schema.json and pure HTML5 inline-SVG Bench A-B PR Artifact renderer (zero script tags or external assets)
+  - Wire package.json, mise.toml, adlc-and-test CI job, and ShellCheck SC2035 release workflow fix
+out_of_scope:
+  - Any Python scripts, runtimes, or external npm dependencies
+  - Auto-merging autoresearch PRs or modifying target engine CPU oracles
+  - Committing raw benchmark dumps or model weights
+anchors:
+  - path: src/ar/stats.ts
+    symbol: calibrateAA
+    kind: function
+  - path: src/ar/paired.ts
+    symbol: runPairedBench
+    kind: function
+  - path: src/ar/gates.ts
+    symbol: runAllConfirmationGates
+    kind: function
+  - path: src/bench_ab/schema.ts
+    symbol: validateBenchABReport
+    kind: function
+  - path: src/bench_ab/render_html.ts
+    symbol: renderBenchABHtml
+    kind: function
+  - path: src/ar/cli.ts
+    symbol: main
+    kind: function
+verify_layers:
+  - unit
+  - contract
+  - security
+  - ci
+  - docs
+acs:
+  - id: AC-1
+    layer: unit
+    statement: A/A noise calibration matches empirical Run 1 and Run 2c bounds (min_gain 0.0503, recommended reps 2) and all ported ar.ts validators, diversity helpers, and clock-drift guards pass offline Bun tests
+    oracle: bun test asserts exact calibration bounds, validator rejections, and zero Python files in paje
+    recipe: bun test
+    threshold: "100% pass and 0 .py files"
+  - id: AC-2
+    layer: contract
+    statement: Paired ABBA runner enforces all 8 confirmation gates, intra-pair clock-drift guard, and fail-closed bench_ab/1 schema validation including discarding any result with judge_under_classification >= 1
+    oracle: Offline contract tests validate BenchABReport against schema rules and reject invalid reports
+    recipe: bun test
+    threshold: "100% invalid reports rejected and 0 false keeps"
+  - id: AC-3
+    layer: security
+    statement: Bench A-B embedded HTML artifact renders inline SVG bars with strict HTML escaping, zero script tags, zero external src/href, zero local home paths, and passes gitleaks and actionlint
+    oracle: CLI EC-1 run emits valid JSON and HTML passing content rules, gitleaks, and actionlint
+    recipe: bun src/ar/cli.ts --self-test-ec1 && actionlint .github/workflows/*.yml
+    threshold: "0 findings, 0 leaks, and 0 script/external tags"
+tasks:
+  - PAJ-T-001-01
+  - PAJ-T-001-02
+updated: "2026-12-28"
