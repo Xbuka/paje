@@ -5,7 +5,7 @@ app: arena
 milestone: PAJ-M-V0.2
 title: Dollar-zero config regression evals and saci noul paired autoresearch
 why: Protecting Boiuna agent instructions, review policy, skills, and capi RED-first frozen-test locks against silent regressions — and improving saci noul criteria and pass thresholds without increasing under-classifications — requires reproducible $0 evaluations over swappable HTTP ports against holdout gold sets.
-delivery: approved
+delivery: verified
 risk_class: medium
 owner_only: false
 depends_on:
