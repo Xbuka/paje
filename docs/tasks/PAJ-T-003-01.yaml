@@ -1,0 +1,25 @@
+schema_version: task/1
+id: PAJ-T-003-01
+spec: PAJ-S-003
+milestone: PAJ-M-V0.4
+repo: paje
+title: Add the savings verdict and the incident gate
+objective: Implement the offline parts of PAJ-S-003 ahead of the real paired run.
+executor_hint: claude
+acs:
+  - AC-1
+  - AC-2
+anchors:
+  - path: src/routing/savings.ts
+    symbol: evaluateSavings
+    kind: function
+touch:
+  - src/routing
+  - src/incident
+  - tests/incident_and_savings.test.ts
+tests_frozen: []
+verify_commands:
+  - bun test tests/incident_and_savings.test.ts
+done_when: Offline tests pass. The real run is tracked by AC-3 and stays open.
+max_diff_lines: 400
+updated: "2026-12-29"
