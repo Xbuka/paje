@@ -1,0 +1,34 @@
+schema_version: milestone/1
+id: PAJ-M-V0.4
+version: v0.4
+kind: improvement
+repo: paje
+scope: repo
+parent_milestone: LAG-M-V0.4
+title: Routing Savings Proof and Incident Gate
+objective: Prove whether the Decision Ladder saves cost without losing quality, and turn 3 sigma incidents into regression evals.
+depends_on:
+  - PAJ-M-V0.2
+in_scope:
+  - Paired savings verdict emitting bench_ab/1 from measured runs
+  - Incident-to-eval loader for control_band_event/1
+out_of_scope:
+  - Training or changing the router (tempo)
+exit_criteria:
+  - id: EC-1
+    statement: Measured routing savings with zero quality regression
+    metric: routing_cost_savings_pct
+    threshold: "> 0%"
+    proof: paired bench_ab/1 report from real runs
+nfr_tradeoffs:
+  improves:
+    - Savings claims backed by paired measurements
+  degrades:
+    - Each proof spends model quota on both arms
+  mitigation: Refuse unmeasured costs and report inconclusive below the minimum pair count.
+specs:
+  - PAJ-S-003
+status: active
+related:
+  - docs/intent.md
+updated: "2026-12-29"

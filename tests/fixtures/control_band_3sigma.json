@@ -1,0 +1,17 @@
+{
+  "schema_version": "control_band_event/1",
+  "event_id": "e",
+  "policy_version": "bands/1",
+  "metric": "ci_test_failure_rate",
+  "window": "rolling_30d",
+  "sample_size": 30,
+  "mean": 0.1,
+  "stddev": 0.02,
+  "current": 0.3,
+  "z_score": 10,
+  "tier": "3sigma",
+  "action": "propose",
+  "incident_to_eval_required": true,
+  "incident_to_eval_id": null,
+  "detected_at": "2026-12-29T00:00:00Z"
+}

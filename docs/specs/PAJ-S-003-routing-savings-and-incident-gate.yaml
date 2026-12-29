@@ -1,0 +1,51 @@
+schema_version: spec/1
+id: PAJ-S-003
+repo: paje
+app: arena
+milestone: PAJ-M-V0.4
+title: Routing Savings Proof and Incident to Eval Gate
+why: A savings claim needs paired measurements with a quality check, and every serious incident needs a regression eval.
+delivery: partial
+risk_class: medium
+owner_only: false
+depends_on:
+  - PAJ-S-001
+in_scope:
+  - evaluateSavings over measured task pairs emitting bench_ab/1
+  - Loader that registers 3 sigma control band events and fails closed
+  - One real paired run of routed versus unrouted, still pending
+out_of_scope:
+  - Fabricated or estimated costs
+anchors:
+  - path: src/routing/savings.ts
+    symbol: evaluateSavings
+    kind: function
+  - path: src/incident/loader.ts
+    symbol: toEvalSlot
+    kind: function
+verify_layers:
+  - unit
+  - contract
+  - acceptance
+acs:
+  - id: AC-1
+    layer: contract
+    statement: A 3 sigma event without an incident id is rejected and a valid one registers once
+    oracle: offline bun test
+    recipe: bun test tests/incident_and_savings.test.ts
+    threshold: "100% pass"
+  - id: AC-2
+    layer: unit
+    statement: Unmeasured or mixed unit costs are rejected and any quality regression discards
+    oracle: offline bun test
+    recipe: bun test tests/incident_and_savings.test.ts
+    threshold: "100% pass"
+  - id: AC-3
+    layer: acceptance
+    statement: A real paired run shows routing_cost_savings_pct above zero without regression
+    oracle: bench_ab/1 report in the Bench A-B PR artifact
+    recipe: paired run approved by the owner
+    threshold: "> 0%"
+tasks:
+  - PAJ-T-003-01
+updated: "2026-12-29"
