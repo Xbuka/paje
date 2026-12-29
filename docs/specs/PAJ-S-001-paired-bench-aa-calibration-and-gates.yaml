@@ -5,7 +5,7 @@ app: arena
 milestone: PAJ-M-V0.2
 title: Neutral paired_bench, A/A noise calibration, min_gain, 8 gates, and Bench A-B HTML
 why: Separating real performance or quality improvements from hardware and sampling noise requires a vendor-neutral Bun/TS arena with A/A noise calibration, min_gain gating, 8 confirmation gates, validated bench_ab/1 output, and self-contained Bench A-B HTML PR Artifacts without any Python dependencies.
-delivery: approved
+delivery: verified
 risk_class: medium
 owner_only: false
 depends_on: []
@@ -47,7 +47,7 @@ verify_layers:
 acs:
   - id: AC-1
     layer: unit
-    statement: A/A noise calibration matches empirical Run 1 and Run 2c bounds (min_gain 0.0503, recommended reps 2) and all ported ar.ts validators, diversity helpers, and clock-drift guards pass offline Bun tests
+    statement: A/A noise calibration matches empirical Run 1 and Run 2c bounds (min_gain 0.0504 rounded from 0.05035, recommended reps 2) and all ported ar.ts validators, diversity helpers, and clock-drift guards pass offline Bun tests
     oracle: bun test asserts exact calibration bounds, validator rejections, and zero Python files in paje
     recipe: bun test
     threshold: "100% pass and 0 .py files"

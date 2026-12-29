@@ -12,6 +12,40 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  adlc-and-test:
+    name: adlc-and-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout paje
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: target
+          persist-credentials: false
+      - name: Checkout quilombo ADLC validator
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Xbuka/quilombo
+          ref: 16f95683b13e28b4aa3c1f8489318916859318a9 # v0.1.0
+          path: quilombo
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            schemas
+            mise.toml
+      - name: Setup mise (bun + actionlint)
+        uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
+        with:
+          working_directory: quilombo
+          install_args: bun@1.5.0 actionlint@1.7.12
+      - name: Validate ADLC contracts, run Bun tests, and lint workflows
+        shell: bash
+        run: |
+          ROOT="$PWD"
+          mise x bun@1.5.0 -- bun "$ROOT/quilombo/scripts/validate_adlc.ts" "$ROOT/target"
+          mise x bun@1.5.0 -- bun test --cwd "$ROOT/target"
+          mise x actionlint@1.7.12 -- actionlint "$ROOT"/target/.github/workflows/*.yml
+
   secret-scan:
     name: secret-scan
     runs-on: ubuntu-latest

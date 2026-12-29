@@ -83,7 +83,7 @@ jobs:
             fi
             rm -rf dist && mkdir -p dist
             tar -czf "dist/paje-${TAG}-bundle.tar.gz" docs mise.toml
-            (cd dist && sha256sum * > SHA256SUMS)
+            (cd dist && sha256sum -- * > SHA256SUMS)
             if ! git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
               git tag -a "$TAG" -m "paje ${TAG}"
               git push origin "$TAG"

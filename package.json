@@ -1,0 +1,9 @@
+{
+  "name": "paje",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bun test",
+    "ar": "bun src/ar/cli.ts"
+  }
+}
