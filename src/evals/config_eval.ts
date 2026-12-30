@@ -176,7 +176,9 @@ function frozenEditDenied(pixies: string, c: CapiRuleCase): boolean {
 
 export function evaluateCapiRules(cases: readonly CapiRuleCase[]): EvalCheckResult[] {
   if (cases.length === 0) return [];
-  const pixies = process.env.PIXIES_BIN || Bun.which("pixies");
+  // Resolved here, because the hook runs with the throwaway repository as its working directory.
+  const found = process.env.PIXIES_BIN || Bun.which("pixies");
+  const pixies = found ? path.resolve(found) : null;
   if (!pixies) {
     throw new Error("capi evals need pixies: install it with quilombo/scripts/install_pixies.sh or set PIXIES_BIN");
   }

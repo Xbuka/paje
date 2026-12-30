@@ -64,14 +64,27 @@ describe("config regression deterministic evals", () => {
     for (const result of evaluateCapiRules(cases)) {
       expect(result).toMatchObject({ passed: true });
     }
+    // A missing or broken pixies is an error, never a pass.
+    const saved = process.env.PIXIES_BIN;
+    try {
+      for (const broken of ["/bin/false", "/nonexistent/pixies"]) {
+        process.env.PIXIES_BIN = broken;
+        expect(() => evaluateCapiRules([cases[0]])).toThrow();
+      }
+    } finally {
+      if (saved === undefined) delete process.env.PIXIES_BIN;
+      else process.env.PIXIES_BIN = saved;
+    }
     // An inherited GIT_DIR must not receive the throwaway commits.
     const elsewhere = path.join(tmpdir(), `paje-git-dir-${process.pid}`);
+    const gitDir = process.env.GIT_DIR;
     process.env.GIT_DIR = elsewhere;
     try {
       expect(evaluateCapiRules([cases[1]])[0].passed).toBe(true);
       expect(existsSync(elsewhere)).toBe(false);
     } finally {
-      delete process.env.GIT_DIR;
+      if (gitDir === undefined) delete process.env.GIT_DIR;
+      else process.env.GIT_DIR = gitDir;
     }
     // A wrong expectation must be reported as a failure.
     expect(evaluateCapiRules([{ ...cases[1], expectDenied: false }])[0].passed).toBe(false);
