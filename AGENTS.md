@@ -11,5 +11,6 @@
 ## Conventions & Guardrails
 - **Strict stack boundary: Bun/TS + `mise` ONLY — ZERO Python** (`tempo` is the sole Python repo).
 - PR-only into `main` with Option A PR Artifacts (`Contract` + mandatory HEAD-pinned `Proof`, `Review`, `Decisions`, plus `Bench A-B` `embedded_html` for `bench`/`perf` labels).
+- The `pr-artifacts` status turns green only when the four exist for HEAD and the review says approve; a `needs-owner` PR also waits for the owner's approval (LAG-ADR-016).
 - Neutral oracle: never hardcode engine- or harness-specific shortcuts.
 - **2-mistake rule:** add a line here only after an agent repeats the same mistake twice.
