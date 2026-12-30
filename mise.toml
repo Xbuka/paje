@@ -3,7 +3,12 @@
 [tools]
 bun = "1.5.0"
 gitleaks = "8.28.0"
+lefthook = "2.3.3"
 actionlint = "1.7.12"
+
+# `mise install` after cloning also installs the Git hooks.
+[hooks]
+postinstall = "lefthook install"
 
 [tasks.test]
 description = "Run Bun/TS unit and offline contract test suites"
@@ -26,8 +31,8 @@ description = "Lint GitHub Actions workflows with actionlint"
 run = "actionlint .github/workflows/*.yml"
 
 [tasks.secret-scan]
-description = "Scan repository working tree for secrets with gitleaks"
-run = "gitleaks detect --no-git --source . --config .gitleaks.toml --no-banner --redact"
+description = "Run the shared secret check on the whole tree"
+run = "lefthook run secret-scan"
 
 [tasks.check]
 description = "Full paje deterministic check suite"
