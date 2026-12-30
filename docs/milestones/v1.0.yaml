@@ -42,6 +42,7 @@ specs:
   - PAJ-S-006
 status: planned
 related:
+  - Xbuka/lago docs/adr/ADR-019-autoresearch-loop-in-paje.md
   - docs/intent.md
   - docs/vision/VISION.md
 updated: "2026-12-30"

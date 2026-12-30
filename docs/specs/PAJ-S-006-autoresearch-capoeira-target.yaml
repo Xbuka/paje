@@ -5,7 +5,7 @@ app: arena
 milestone: PAJ-M-V1.0
 title: Run the ported loop against capoeira on the Mac
 why: The benches, contracts and workflow that made the loop work are tied to the old engine tree and partly written in Python.
-delivery: draft
+delivery: approved
 risk_class: high
 owner_only: true
 depends_on:
@@ -18,7 +18,7 @@ in_scope:
   - Manual Mac workflow with read-only permissions and checkouts that do not persist credentials, which checks out capoeira, runs under the GPU lock and uploads the ledger and kept patches
   - A kept change is confirmed end to end before a person opens its pull request, and that build and run are sandboxed like any other candidate run
   - Every workflow run, replay, model and confirmation alike, requires isolation and fails closed without a sandbox
-  - The workflow scans the artifacts for secrets and home paths before uploading them and uploads nothing when the scan fails
+  - The workflow scans the artifacts for secrets, home paths, private hostnames and private IP addresses before uploading them and uploads nothing when the scan fails
 out_of_scope:
   - Editing the capoeira oracle, parity limits or tests
   - Scheduled or continuous runs
