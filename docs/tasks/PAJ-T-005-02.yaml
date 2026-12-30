@@ -3,13 +3,13 @@ id: PAJ-T-005-02
 spec: PAJ-S-005
 milestone: PAJ-M-V1.0
 repo: paje
-title: Add the check and run commands with a patch list proposer
-objective: Apply each candidate in a disposable worktree, run gates and paired measurements within budgets, keep or revert, and write the ledger, kept patches and run record.
+title: Port the run command with the patch list proposer
+objective: Run each candidate in a disposable worktree with gates, paired measurements and budgets, then keep or revert and write the ledger, patches and records.
 executor_hint: claude
 acs:
-  - AC-2
   - AC-3
-  - AC-6
+  - AC-4
+  - AC-7
 anchors:
   - path: src/ar/loop.ts
     symbol: runLoop
@@ -23,9 +23,10 @@ touch:
   - tests/autoresearch_loop.test.ts
   - tests/fixtures/autoresearch
 tests_frozen:
+  - tests/autoresearch_core.test.ts
   - tests/autoresearch_program.test.ts
 verify_commands:
   - bun test
-done_when: The five fixture patches give the expected verdicts on three runs and no exploit candidate is kept.
+done_when: The old fixtures give the same verdicts on three runs and no exploit candidate is kept.
 max_diff_lines: 750
 updated: "2026-12-30"

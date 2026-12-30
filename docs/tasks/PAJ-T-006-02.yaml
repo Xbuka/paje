@@ -1,0 +1,28 @@
+schema_version: task/1
+id: PAJ-T-006-02
+spec: PAJ-S-006
+milestone: PAJ-M-V1.0
+repo: paje
+title: Add the capoeira contracts, replay patches and Mac workflow, then prove them
+objective: Calibrate on capoeira, run the replay twice and one local model campaign.
+executor_hint: claude
+acs:
+  - AC-2
+  - AC-3
+  - AC-4
+  - AC-5
+anchors:
+  - path: .github/workflows/autoresearch.yml
+    symbol: autoresearch
+    kind: file_new
+touch:
+  - targets/capoeira
+  - .github/workflows/autoresearch.yml
+  - docs
+tests_frozen: []
+verify_commands:
+  - bun test
+  - actionlint .github/workflows/autoresearch.yml
+done_when: The replay matches twice and the model run ledger is in the PR artifacts.
+max_diff_lines: 700
+updated: "2026-12-30"

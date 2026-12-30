@@ -1,0 +1,88 @@
+schema_version: spec/1
+id: PAJ-S-006
+repo: paje
+app: arena
+milestone: PAJ-M-V1.0
+title: Run the ported loop against capoeira on the Mac
+why: The benches, contracts and workflow that made the loop work are tied to the old engine tree and partly written in Python.
+delivery: draft
+risk_class: high
+owner_only: true
+depends_on:
+  - PAJ-S-005
+in_scope:
+  - Port the GPU timestamp bench, the two-binary end-to-end bench, the smoke then full gates funnel and the model server start and stop from ar.ts
+  - Port the decode benchmark and GPU clock reader from Python to Bun/TS, keeping paired nonces and the clock drift guard
+  - Target contracts and replay patches for capoeira paths, with gate list, lock and metric in the contract instead of in paje code
+  - Calibrate A/A noise on capoeira before any min_gain is used
+  - Manual Mac workflow with read-only permissions that checks out capoeira, runs under the GPU lock and uploads the ledger and kept patches
+  - A kept change is confirmed end to end before a person opens its pull request
+out_of_scope:
+  - Editing the capoeira oracle, parity limits or tests
+  - Scheduled or continuous runs
+  - Opening pull requests from the runner
+  - Any Python
+anchors:
+  - path: src/ar/paired.ts
+    symbol: runPairedBench
+    kind: function
+  - path: src/ar/gates.ts
+    symbol: CargoGateRunner
+    kind: class
+  - path: src/ar/gpu_clock.ts
+    symbol: readGpuClock
+    kind: file_new
+  - path: .github/workflows/autoresearch.yml
+    symbol: autoresearch
+    kind: file_new
+  - repo: capoeira
+    path: crates/gpu/tests/v14_verify.rs
+    symbol: v14_gpu_ts_probe
+    kind: test
+verify_layers:
+  - unit
+  - perf
+  - security
+  - acceptance
+  - ci
+acs:
+  - id: AC-1
+    layer: unit
+    statement: Bench output parsing, clock drift guard and funnel decisions match the old cases
+    oracle: ported tests of ar.ts
+    recipe: bun test
+    threshold: "100% pass"
+  - id: AC-2
+    layer: perf
+    statement: A/A runs on capoeira give the noise bound and min_gain written into the contracts
+    oracle: calibration report
+    recipe: paired A/A on the Mac under the GPU lock
+    threshold: "0 false keeps"
+  - id: AC-3
+    layer: acceptance
+    statement: Replay patches, built so the known gain applies on a base without it, give KEEP, REVERT, REVERT and SCOPE on two runs
+    oracle: both ledgers
+    recipe: manual workflow run on the Mac, twice
+    threshold: "2 of 2 runs"
+  - id: AC-4
+    layer: acceptance
+    statement: One local model run writes at least 10 ledger rows under the sandbox
+    oracle: ledger and summary of the run
+    recipe: manual workflow run on the Mac
+    threshold: ">= 10 rows"
+  - id: AC-5
+    layer: security
+    statement: The workflow holds no write token, validates its inputs, masks the home path and uploads no local path
+    oracle: review of the workflow and artifacts, actionlint and gitleaks
+    recipe: actionlint .github/workflows/autoresearch.yml
+    threshold: "0 findings"
+  - id: AC-6
+    layer: ci
+    statement: The suite passes and no Python file is tracked
+    oracle: all checks exit 0
+    recipe: bun test && test -z "$(git ls-files '*.py')"
+    threshold: "0 findings"
+tasks:
+  - PAJ-T-006-01
+  - PAJ-T-006-02
+updated: "2026-12-30"

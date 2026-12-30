@@ -3,12 +3,13 @@ id: PAJ-T-005-01
 spec: PAJ-S-005
 milestone: PAJ-M-V1.0
 repo: paje
-title: Add the loop contract, scope verdict, decision and ledger row
-objective: Port the pure core of the removed supervisor to Bun/TS with its test cases, reusing the existing paired gain helpers.
+title: Port the contract, scope verdict, decision, ledger row and check command
+objective: Port the pure core of the old supervisor with its test cases and expose check.
 executor_hint: claude
 acs:
   - AC-1
-  - AC-6
+  - AC-2
+  - AC-7
 anchors:
   - path: src/ar/program.ts
     symbol: parseProgram
@@ -16,15 +17,20 @@ anchors:
   - path: src/ar/decision.ts
     symbol: decide
     kind: file_new
+  - path: src/ar/cli.ts
+    symbol: main
+    kind: function
 touch:
   - src/ar/program.ts
   - src/ar/decision.ts
   - src/ar/ledger.ts
+  - src/ar/cli.ts
+  - tests/autoresearch_core.test.ts
   - tests/autoresearch_program.test.ts
   - tests/fixtures/autoresearch
 tests_frozen: []
 verify_commands:
-  - bun test tests/autoresearch_program.test.ts
-done_when: The contract fixtures are accepted or rejected as AC-1 says, and one lost pair gives REVERT.
-max_diff_lines: 600
+  - bun test tests/autoresearch_core.test.ts tests/autoresearch_program.test.ts
+done_when: check accepts and rejects the fixture contracts as AC-2 says, and one lost pair gives REVERT.
+max_diff_lines: 700
 updated: "2026-12-30"

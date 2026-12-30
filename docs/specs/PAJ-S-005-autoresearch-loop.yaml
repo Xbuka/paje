@@ -3,30 +3,25 @@ id: PAJ-S-005
 repo: paje
 app: arena
 milestone: PAJ-M-V1.0
-title: Autoresearch loop that proposes one change, measures it and keeps or reverts it
-why: paje can calibrate noise and compare two arms, but nothing proposes a change, applies it, measures it and decides, so autoresearch cannot run.
+title: Port the autoresearch supervisor that already ran in llm-homelab
+why: The loop worked from llm-homelab with a Rust supervisor that no maintained repo has, so it cannot run in Xbuka.
 delivery: draft
 risk_class: high
 owner_only: false
 depends_on:
   - PAJ-S-001
 in_scope:
-  - Contract file program.md, YAML front matter and prose, with target_file, frozen globs, gate_cmds, bench_cmd, metric with direction, reps, min_gain, iteration_budget_s, job_budget_s, max_iterations, env_passthrough and proposer; unknown keys, a missing field, a target inside frozen or a secret-named variable fail closed
-  - Command check that validates the contract and prints its hash, and command run that works in a disposable git worktree of the target repository
-  - Per candidate, apply, check that only target_file changed, run the gates, measure best and candidate alternately for reps pairs with the existing paired helpers, and KEEP only when the median gain reaches min_gain and the candidate wins every pair
-  - Scope and frozen files checked again after every gate and measurement; the contract hash checked before every iteration; a failed restore stops the run
-  - Each child in its own process group, killed past its budget
-  - Ledger with verdicts KEEP, REVERT, SCOPE, TIMEOUT, CRASH and NOPROPOSAL, the hypothesis and both medians; one patch file per kept change; bench_ab/1 for kept changes and one run_record/1 per run
-  - Proposer port with a patch list adapter and an OpenAI-compatible adapter limited to loopback, full-file answers with a hypothesis line, a context cap, the last ledger rows in the prompt, start and stop hooks so the model server is down before gates, and a non-zero temperature
-  - A long hypothesis is truncated, never a reason to drop the proposal
-  - A model proposer runs candidate code only under the macOS sandbox, with no network beyond loopback, no credential reads, no write access to the best tree or the contract and an allow-listed environment
-  - Port the behaviour and test cases from the supervisor that chapeleira removed, not a new design
+  - Port the behaviour of the supervisor at the parent of chapeleira commit 8e0228f, with its fixtures and test cases, to Bun/TS
+  - Commands check and run, with the same contract fields, scope and frozen-file rules, per-iteration and job budgets, process group kill, paired keep or revert, ledger columns and kept patches
+  - Scope checked again after every gate and measurement, the best tree verified and restored, a failed restore stops the run, and a changed contract stops the run
+  - Patch list proposer and OpenAI-compatible proposer limited to loopback, with the same answer format, context cap, ledger rows in the prompt and start and stop hooks
+  - Mandatory macOS sandbox for a model proposer, with no network beyond loopback, no credential reads, no writes to the best tree or the contract and an allow-listed environment
+  - A long hypothesis is truncated instead of dropping the proposal
+  - bench_ab/1 for kept changes and one run_record/1 per run
 out_of_scope:
-  - The Mac job, the first real target and porting its benchmark, which get their own spec once LAG-ADR-019 is answered
+  - capoeira contracts, benches and the Mac workflow, which are PAJ-S-006
   - Pushing branches, opening pull requests and any automatic merge
-  - Scheduled or continuous runs
   - A proposer that calls a hosted model
-  - Changes that span more than one file
   - Any Python
 anchors:
   - path: src/ar/program.ts
@@ -41,9 +36,6 @@ anchors:
   - path: src/ar/sandbox.ts
     symbol: seatbeltProfile
     kind: file_new
-  - path: src/ar/paired.ts
-    symbol: runPairedBench
-    kind: function
   - path: src/ar/stats.ts
     symbol: pairGain
     kind: function
@@ -60,41 +52,53 @@ verify_layers:
   - docs
 acs:
   - id: AC-1
+    layer: unit
+    statement: The decision keeps only when the median gain reaches min_gain and the candidate wins every pair, and an untracked file gives a SCOPE verdict
+    oracle: ported unit tests of the old core
+    recipe: bun test tests/autoresearch_core.test.ts
+    threshold: "100% pass"
+  - id: AC-2
     layer: contract
     statement: check accepts the fixture contract and rejects an unknown key, a target inside frozen, a secret-named variable and a proposer address outside loopback
     oracle: exit code 0 with a 64 hex hash for the good contract and exit code 2 for each bad one
     recipe: bun test tests/autoresearch_program.test.ts
     threshold: "100% pass"
-  - id: AC-2
+  - id: AC-3
     layer: integration
-    statement: A run over five fixture patches gives KEEP, REVERT, SCOPE, TIMEOUT and REVERT, keeps exactly one patch that touches only the target and leaves no process behind
-    oracle: the real command run as a separate process three times gives the same verdict column, and the timeout row ends within its budget plus ten seconds
+    statement: The old fixture candidates give KEEP, REVERT, SCOPE, TIMEOUT and REVERT, a patch that does not apply gives CRASH, exactly one patch is kept, no process is left, and the kept change and the run emit valid bench_ab/1 and run_record/1
+    oracle: the real command run as a separate process three times gives the same verdict column
     recipe: bun test tests/autoresearch_loop.test.ts
     threshold: "3 of 3 runs"
-  - id: AC-3
+  - id: AC-4
     layer: security
-    statement: A gate that edits a frozen file or the best tree ends SCOPE, a contract edited during the run stops it and a failed restore stops it
-    oracle: ledger rows and non-zero exit codes on exploit fixtures
+    statement: The old exploit fixtures keep nothing, a contract edited during the run stops it and a failed restore stops it
+    oracle: ledger rows and non-zero exit codes
     recipe: bun test tests/autoresearch_loop.test.ts
     threshold: "0 exploit candidates kept"
-  - id: AC-4
+  - id: AC-5
     layer: contract
     statement: Against a scripted server, bad answers give NOPROPOSAL with a reason, a long hypothesis is truncated and still measured, and gates start only after the server is down
     oracle: offline tests with an in-process server and a fake sandbox port
     recipe: bun test tests/autoresearch_proposer.test.ts
     threshold: "100% pass"
-  - id: AC-5
+  - id: AC-6
     layer: sandbox
-    statement: The generated profile denies network beyond loopback and reads of credential files, and without a sandbox a model proposer exits before running anything
-    oracle: unit tests on the profile text and exit code 2 where no sandbox exists
+    statement: The generated profile denies network beyond loopback, credential reads and writes to the best tree and the contract, the child environment holds only allow-listed names, and without a sandbox a model proposer exits before running anything
+    oracle: unit tests on the profile text and environment, and exit code 2 where no sandbox exists
     recipe: bun test tests/autoresearch_sandbox.test.ts
     threshold: "100% pass"
-  - id: AC-6
+  - id: AC-7
     layer: ci
-    statement: The suite, workflow lint and secret scan pass and the repository has no Python file
+    statement: The suite, workflow lint and secret scan pass and no Python file is tracked
     oracle: all checks exit 0
-    recipe: bun test && actionlint .github/workflows/*.yml
+    recipe: bun test && actionlint .github/workflows/*.yml && gitleaks detect --no-git --source . --config .gitleaks.toml --no-banner --redact && test -z "$(git ls-files '*.py')"
     threshold: "0 findings"
+  - id: AC-8
+    layer: docs
+    statement: The README describes the contract fields, the verdicts and the two commands
+    oracle: the section exists and names every verdict
+    recipe: grep -c NOPROPOSAL README.md
+    threshold: ">= 1"
 tasks:
   - PAJ-T-005-01
   - PAJ-T-005-02

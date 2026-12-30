@@ -5,36 +5,36 @@ kind: improvement
 repo: paje
 scope: repo
 parent_milestone: LAG-M-V1.0
-title: Autoresearch Loop that Proposes, Measures and Decides
-objective: Run unattended experiments that change one file, measure it against the current best and keep only real gains.
+title: The Proven Autoresearch Loop Running Again Against capoeira
+objective: Move the llm-homelab autoresearch loop into paje and run it unattended against capoeira with the same guarantees.
 depends_on:
   - PAJ-M-V0.2
 in_scope:
-  - Supervisor command with a frozen contract, scope check, time budgets, paired keep or revert and a ledger
-  - Model proposer behind a port, sandboxed
-  - One real run on the first target chosen in LAG-ADR-019
+  - Port of the supervisor, bench and model server code
+  - capoeira target contracts, replay patches and the Mac workflow
 out_of_scope:
   - Auto-merging autoresearch pull requests
   - Editing target engines' oracles, tests or ratchets
 exit_criteria:
   - id: EC-1
-    statement: The loop gives the same verdicts for the fixture candidates on three runs in a row
-    metric: fixture_verdict_stability
+    statement: The replay patches give KEEP, REVERT, REVERT and SCOPE on two runs against capoeira
+    metric: replay_verdict_match
     threshold: "100%"
-    proof: bun test in CI
+    proof: results ledger of both Mac runs
   - id: EC-2
-    statement: One real run with a model proposer writes a ledger of at least 10 rows and no kept change fails its confirmation run
+    statement: One run with the local model writes a ledger of at least 10 rows and no kept change is promoted without an end-to-end confirmation
     metric: real_run_ledger_rows
     threshold: ">= 10"
     proof: ledger and bench_ab/1 report in the PR artifacts
 nfr_tradeoffs:
   improves:
-    - Gains are found and measured without the owner watching
+    - Engine gains are searched and measured without the owner watching
   degrades:
     - The arena runs model-written code and spends GPU time on rejected candidates
   mitigation: A sandbox is mandatory for model proposers, every budget is bounded and the owner merges every kept change.
 specs:
   - PAJ-S-005
+  - PAJ-S-006
 status: planned
 related:
   - docs/intent.md

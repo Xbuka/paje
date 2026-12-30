@@ -1,0 +1,28 @@
+schema_version: task/1
+id: PAJ-T-006-01
+spec: PAJ-S-006
+milestone: PAJ-M-V1.0
+repo: paje
+title: Port the benches, GPU clock reader and model server commands
+objective: Port the rest of ar.ts and the two Python tools to Bun/TS with their cases.
+executor_hint: claude
+acs:
+  - AC-1
+  - AC-6
+anchors:
+  - path: src/ar/gpu_clock.ts
+    symbol: readGpuClock
+    kind: file_new
+  - path: src/ar/paired.ts
+    symbol: runPairedBench
+    kind: function
+touch:
+  - src/ar
+  - tests
+tests_frozen:
+  - tests/autoresearch_loop.test.ts
+verify_commands:
+  - bun test
+done_when: The ported cases pass offline.
+max_diff_lines: 750
+updated: "2026-12-30"
