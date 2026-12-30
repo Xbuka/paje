@@ -4,18 +4,18 @@ repo: paje
 app: arena
 milestone: PAJ-M-V1.0
 title: Port the autoresearch supervisor that already ran in llm-homelab
-why: The loop worked from llm-homelab with a Rust supervisor that no maintained repo has, so it cannot run in Xbuka.
+why: The loop ran from llm-homelab using a Rust supervisor that later moved to chapeleira and was then removed, so it cannot run in Xbuka.
 delivery: draft
 risk_class: high
 owner_only: false
 depends_on:
   - PAJ-S-001
 in_scope:
-  - Port the behaviour of the supervisor at the parent of chapeleira commit 8e0228f, with its fixtures and test cases, to Bun/TS
+  - Port the behaviour of the supervisor in Xbuka/chapeleira at commit 067bf96, the parent of the commit that removed it, with its fixtures and test cases, to Bun/TS
   - Commands check and run, with the same contract fields, scope and frozen-file rules, per-iteration and job budgets, process group kill, paired keep or revert, ledger columns and kept patches
   - Scope checked again after every gate and measurement, the best tree verified and restored, a failed restore stops the run, and a changed contract stops the run
   - Patch list proposer and OpenAI-compatible proposer limited to loopback, with the same answer format, context cap, ledger rows in the prompt and start and stop hooks
-  - Mandatory macOS sandbox for a model proposer, with no network beyond loopback, no credential reads, no writes to the best tree or the contract and an allow-listed environment
+  - Mandatory macOS sandbox for a model proposer, with no network beyond loopback, no credential reads, writes denied by default and allowed only in the candidate tree, its build directory and a temporary directory, and an allow-listed environment
   - A long hypothesis is truncated instead of dropping the proposal
   - bench_ab/1 for kept changes and one run_record/1 per run
 out_of_scope:
@@ -83,7 +83,7 @@ acs:
     threshold: "100% pass"
   - id: AC-6
     layer: sandbox
-    statement: The generated profile denies network beyond loopback, credential reads and writes to the best tree and the contract, the child environment holds only allow-listed names, and without a sandbox a model proposer exits before running anything
+    statement: The generated profile denies network beyond loopback, credential reads and every write outside the candidate tree, its build directory and a temporary directory, the child environment holds only allow-listed names, and without a sandbox a model proposer exits before running anything
     oracle: unit tests on the profile text and environment, and exit code 2 where no sandbox exists
     recipe: bun test tests/autoresearch_sandbox.test.ts
     threshold: "100% pass"
@@ -97,8 +97,8 @@ acs:
     layer: docs
     statement: The README describes the contract fields, the verdicts and the two commands
     oracle: the section exists and names every verdict
-    recipe: grep -c NOPROPOSAL README.md
-    threshold: ">= 1"
+    recipe: for w in "ar check" "ar run" KEEP REVERT SCOPE TIMEOUT CRASH NOPROPOSAL; do grep -q "$w" README.md || exit 1; done
+    threshold: "every word found"
 tasks:
   - PAJ-T-005-01
   - PAJ-T-005-02

@@ -43,6 +43,7 @@ verify_layers:
   - unit
   - perf
   - security
+  - sandbox
   - acceptance
   - ci
 acs:
@@ -74,7 +75,7 @@ acs:
     layer: security
     statement: The workflow holds no write token, validates its inputs, masks the home path and uploads no local path
     oracle: review of the workflow and artifacts, actionlint and gitleaks
-    recipe: actionlint .github/workflows/autoresearch.yml
+    recipe: actionlint .github/workflows/autoresearch.yml && gitleaks detect --no-git --source . --config .gitleaks.toml --no-banner --redact, then a scan of the downloaded artifacts for home paths and secrets
     threshold: "0 findings"
   - id: AC-6
     layer: ci
@@ -82,6 +83,18 @@ acs:
     oracle: all checks exit 0
     recipe: bun test && test -z "$(git ls-files '*.py')"
     threshold: "0 findings"
+  - id: AC-7
+    layer: sandbox
+    statement: On the Mac, a probe run under the sandbox fails to write outside its allowed directories, to read a credential file and to connect beyond loopback
+    oracle: the three probes are denied and recorded in the run log
+    recipe: manual workflow run on the Mac
+    threshold: "3 of 3 denied"
+  - id: AC-8
+    layer: acceptance
+    statement: A kept change gets an end-to-end run against the current main and a bench_ab/1 report, and is marked for promotion only when that run confirms it
+    oracle: offline test of the promotion rule and the report attached to the run
+    recipe: bun test
+    threshold: "0 unconfirmed changes marked for promotion"
 tasks:
   - PAJ-T-006-01
   - PAJ-T-006-02

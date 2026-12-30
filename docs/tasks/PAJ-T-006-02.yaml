@@ -11,6 +11,9 @@ acs:
   - AC-3
   - AC-4
   - AC-5
+  - AC-6
+  - AC-7
+  - AC-8
 anchors:
   - path: .github/workflows/autoresearch.yml
     symbol: autoresearch
@@ -23,6 +26,8 @@ tests_frozen: []
 verify_commands:
   - bun test
   - actionlint .github/workflows/autoresearch.yml
+  - gitleaks detect --no-git --source . --config .gitleaks.toml --no-banner --redact
+  - test -z "$(git ls-files '*.py')"
 done_when: The replay matches twice and the model run ledger is in the PR artifacts.
 max_diff_lines: 700
 updated: "2026-12-30"

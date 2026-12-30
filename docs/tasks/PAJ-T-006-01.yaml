@@ -20,7 +20,11 @@ touch:
   - src/ar
   - tests
 tests_frozen:
+  - tests/autoresearch_core.test.ts
+  - tests/autoresearch_program.test.ts
   - tests/autoresearch_loop.test.ts
+  - tests/autoresearch_proposer.test.ts
+  - tests/autoresearch_sandbox.test.ts
 verify_commands:
   - bun test
 done_when: The ported cases pass offline.
