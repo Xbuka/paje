@@ -16,7 +16,8 @@ in_scope:
   - Target contracts and replay patches for capoeira paths, with gate list, lock and metric in the contract instead of in paje code
   - Calibrate A/A noise on capoeira before any min_gain is used
   - Manual Mac workflow with read-only permissions and checkouts that do not persist credentials, which checks out capoeira, runs under the GPU lock and uploads the ledger and kept patches
-  - A kept change is confirmed end to end before a person opens its pull request
+  - A kept change is confirmed end to end before a person opens its pull request, and that build and run are sandboxed like any other candidate run
+  - The workflow scans the artifacts for secrets and home paths before uploading them and uploads nothing when the scan fails
 out_of_scope:
   - Editing the capoeira oracle, parity limits or tests
   - Scheduled or continuous runs
@@ -67,7 +68,7 @@ acs:
     threshold: "2 of 2 runs"
   - id: AC-4
     layer: acceptance
-    statement: One local model run writes at least 10 ledger rows under the sandbox
+    statement: One local model run writes at least 10 ledger rows under the sandbox, at least one of them a candidate that was built and measured
     oracle: ledger and summary of the run
     recipe: manual workflow run on the Mac
     threshold: ">= 10 rows"
@@ -85,7 +86,7 @@ acs:
     threshold: "0 findings"
   - id: AC-7
     layer: sandbox
-    statement: On the Mac, probes under the gate profile and under the measurement profile cannot write outside the allowed directories, read a credential file or the git config, or connect beyond loopback, and a gate probe cannot use loopback either
+    statement: On the Mac, probes under the gate profile and under the measurement profile cannot write outside the allowed directories, read a credential file, the git config or the runner credential files, or connect beyond loopback, and a gate probe cannot use loopback either
     oracle: each probe is recorded in the run log with its profile and result
     recipe: manual workflow run on the Mac
     threshold: "every forbidden probe denied, loopback allowed only under the measurement profile"
@@ -97,7 +98,7 @@ acs:
     threshold: "0 unconfirmed changes marked for promotion"
   - id: AC-9
     layer: acceptance
-    statement: Every kept change of the model run has an end-to-end run against the current main with its bench_ab/1 report, and a run that keeps nothing says so in the summary
+    statement: Every kept change of the model run has a sandboxed end-to-end run against the current main with its bench_ab/1 report, and a run that keeps nothing says so in the summary
     oracle: summary and reports of the run
     recipe: manual workflow run on the Mac
     threshold: "0 kept changes without a report"

@@ -25,6 +25,7 @@ touch:
   - src/ar/proposer.ts
   - src/ar/sandbox.ts
   - src/ar/loop.ts
+  - src/ar/cli.ts
   - tests/autoresearch_proposer.test.ts
   - tests/autoresearch_sandbox.test.ts
   - README.md
