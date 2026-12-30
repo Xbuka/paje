@@ -22,10 +22,15 @@ exit_criteria:
     threshold: "100%"
     proof: results ledger of both Mac runs
   - id: EC-2
-    statement: One run with the local model writes a ledger of at least 10 rows and no kept change is promoted without an end-to-end confirmation
+    statement: One run with the local model writes a ledger of at least 10 rows under the sandbox
     metric: real_run_ledger_rows
     threshold: ">= 10"
-    proof: ledger and bench_ab/1 report in the PR artifacts
+    proof: ledger and summary of the Mac run
+  - id: EC-3
+    statement: No kept change is promoted without an end-to-end confirmation against the current main
+    metric: unconfirmed_promotions
+    threshold: "0"
+    proof: bench_ab/1 report of each kept change, or a summary saying none was kept
 nfr_tradeoffs:
   improves:
     - Engine gains are searched and measured without the owner watching

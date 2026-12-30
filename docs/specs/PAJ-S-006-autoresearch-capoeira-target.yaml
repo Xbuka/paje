@@ -85,16 +85,22 @@ acs:
     threshold: "0 findings"
   - id: AC-7
     layer: sandbox
-    statement: On the Mac, a probe run under the sandbox fails to write outside its allowed directories, to read a credential file or the git config, and to use any network from a gate
-    oracle: the every probe is denied and recorded in the run log
+    statement: On the Mac, probes under the gate profile and under the measurement profile cannot write outside the allowed directories, read a credential file or the git config, or connect beyond loopback, and a gate probe cannot use loopback either
+    oracle: each probe is recorded in the run log with its profile and result
     recipe: manual workflow run on the Mac
-    threshold: "4 of 4 denied"
+    threshold: "every forbidden probe denied, loopback allowed only under the measurement profile"
   - id: AC-8
-    layer: acceptance
-    statement: A kept change gets an end-to-end run against the current main and a bench_ab/1 report, and is marked for promotion only when that run confirms it
-    oracle: offline test of the promotion rule and the report attached to the run
+    layer: unit
+    statement: A kept change is marked for promotion only when an end-to-end run against the current main confirms it
+    oracle: offline test of the promotion rule
     recipe: bun test
     threshold: "0 unconfirmed changes marked for promotion"
+  - id: AC-9
+    layer: acceptance
+    statement: Every kept change of the model run has an end-to-end run against the current main with its bench_ab/1 report, and a run that keeps nothing says so in the summary
+    oracle: summary and reports of the run
+    recipe: manual workflow run on the Mac
+    threshold: "0 kept changes without a report"
 tasks:
   - PAJ-T-006-01
   - PAJ-T-006-02
