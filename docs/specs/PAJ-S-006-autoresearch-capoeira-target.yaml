@@ -75,9 +75,9 @@ acs:
     threshold: ">= 10 rows"
   - id: AC-5
     layer: security
-    statement: The workflow holds no write token, sets persist-credentials to false on every checkout, validates its inputs, masks the home path, requires isolation for every run, and scans the artifacts before upload so that a secret or a local path fails the run and nothing is uploaded
+    statement: The workflow holds no write token, sets persist-credentials to false on every checkout, validates its inputs, masks the home path, requires isolation for every run, and scans the artifacts before upload so that a secret, a local path, a private hostname or a private IP address fails the run and nothing is uploaded
     oracle: review of the workflow and artifacts, actionlint and gitleaks
-    recipe: actionlint .github/workflows/autoresearch.yml && gitleaks detect --no-git --source . --config .gitleaks.toml --no-banner --redact, then a test of the pre-upload scan step with a seeded fake secret and a seeded fake home path, and a scan of the downloaded artifacts
+    recipe: actionlint .github/workflows/autoresearch.yml && gitleaks detect --no-git --source . --config .gitleaks.toml --no-banner --redact, then a test of the pre-upload scan step with a seeded fake secret, fake home path, fake private hostname and fake private IP address, and a scan of the downloaded artifacts
     threshold: "0 findings"
   - id: AC-6
     layer: ci

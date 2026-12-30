@@ -16,7 +16,7 @@ in_scope:
   - Scope checked again after every gate and measurement, the best tree verified and restored, a failed restore stops the run, and a changed contract stops the run
   - Patch list proposer and OpenAI-compatible proposer limited to loopback, with the same answer format, context cap, ledger rows in the prompt and start and stop hooks
   - A require-isolation option that exits before running anything where no sandbox exists, always on for a model proposer
-  - Mandatory macOS sandbox for a model proposer and for any run that requires isolation, with no network for gates and only loopback for a measurement that needs a server, no credential reads including the git config and the runner credential files, writes denied by default and allowed only in the candidate tree, its build directory and a temporary directory, and an allow-listed environment
+  - Mandatory macOS sandbox for a model proposer and for any run that requires isolation, with no network for gates and only loopback for measurements, no credential reads including the git config and the runner credential files, writes denied by default and allowed only in the candidate tree, its build directory and a temporary directory, and an allow-listed environment
   - A long hypothesis is truncated instead of dropping the proposal
   - bench_ab/1 for kept changes and one run_record/1 per run
 out_of_scope:
@@ -84,7 +84,7 @@ acs:
     threshold: "100% pass"
   - id: AC-6
     layer: sandbox
-    statement: The generated profiles deny all network to gates and everything beyond loopback to measurements, deny credential, git config and runner credential reads and every write outside the candidate tree, its build directory and a temporary directory, the child environment holds only allow-listed names, and without a sandbox a model proposer or a run that requires isolation exits before running anything, patch lists included
+    statement: The generated profiles deny all network to gates, allow measurements loopback only and nothing beyond it, deny credential, git config and runner credential reads and every write outside the candidate tree, its build directory and a temporary directory, the child environment holds only allow-listed names, and without a sandbox a model proposer or a run that requires isolation exits before running anything, patch lists included
     oracle: unit tests on the profile text and environment, and exit code 2 where no sandbox exists
     recipe: bun test tests/autoresearch_sandbox.test.ts
     threshold: "100% pass"
