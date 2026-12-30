@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { existsSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import {
   compareConfigReports,
@@ -62,6 +63,15 @@ describe("config regression deterministic evals", () => {
     ];
     for (const result of evaluateCapiRules(cases)) {
       expect(result).toMatchObject({ passed: true });
+    }
+    // An inherited GIT_DIR must not receive the throwaway commits.
+    const elsewhere = path.join(tmpdir(), `paje-git-dir-${process.pid}`);
+    process.env.GIT_DIR = elsewhere;
+    try {
+      expect(evaluateCapiRules([cases[1]])[0].passed).toBe(true);
+      expect(existsSync(elsewhere)).toBe(false);
+    } finally {
+      delete process.env.GIT_DIR;
     }
     // A wrong expectation must be reported as a failure.
     expect(evaluateCapiRules([{ ...cases[1], expectDenied: false }])[0].passed).toBe(false);

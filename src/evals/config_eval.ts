@@ -129,7 +129,15 @@ export function evaluateSkillDoc(name: string, content: string): EvalCheckResult
 }
 
 function run(cmd: string[], cwd: string, stdin?: string): { code: number; stderr: string } {
-  const env = { ...process.env, HOME: cwd, HKIT_RED_COMMIT_PRESENT: "", GIT_CONFIG_NOSYSTEM: "1" };
+  // No inherited GIT_* variable: a caller's GIT_DIR would send these commits to their repository.
+  const inherited = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")));
+  const env = {
+    ...inherited,
+    HOME: cwd,
+    HKIT_RED_COMMIT_PRESENT: "",
+    GIT_CONFIG_GLOBAL: "/dev/null",
+    GIT_CONFIG_NOSYSTEM: "1",
+  };
   const proc = Bun.spawnSync(cmd, { cwd, env, stdin: stdin === undefined ? "ignore" : Buffer.from(stdin) });
   return { code: proc.exitCode, stderr: proc.stderr.toString() };
 }
