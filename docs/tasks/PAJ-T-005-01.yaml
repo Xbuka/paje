@@ -31,6 +31,9 @@ touch:
 tests_frozen: []
 verify_commands:
   - bun test tests/autoresearch_core.test.ts tests/autoresearch_program.test.ts
+  - actionlint .github/workflows/*.yml
+  - gitleaks detect --no-git --source . --config .gitleaks.toml --no-banner --redact
+  - test -z "$(git ls-files '*.py')"
 done_when: check accepts and rejects the fixture contracts as AC-2 says, and one lost pair gives REVERT.
 max_diff_lines: 700
 updated: "2026-12-30"

@@ -13,7 +13,6 @@ acs:
   - AC-5
   - AC-6
   - AC-7
-  - AC-8
 anchors:
   - path: .github/workflows/autoresearch.yml
     symbol: autoresearch

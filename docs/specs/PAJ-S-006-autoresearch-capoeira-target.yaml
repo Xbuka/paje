@@ -11,11 +11,11 @@ owner_only: true
 depends_on:
   - PAJ-S-005
 in_scope:
-  - Port the GPU timestamp bench, the two-binary end-to-end bench, the smoke then full gates funnel and the model server start and stop from ar.ts
-  - Port the decode benchmark and GPU clock reader from Python to Bun/TS, keeping paired nonces and the clock drift guard
+  - Port the GPU timestamp bench, the two-binary end-to-end bench, the smoke then full gates funnel and the model server start and stop from bench/autoresearch/ar.ts in llm-homelab at commit fab3880
+  - Port bench/decode_bench/run_decode.py and bench/tools/gpufreq.py from the same commit to Bun/TS, keeping paired nonces and the clock drift guard
   - Target contracts and replay patches for capoeira paths, with gate list, lock and metric in the contract instead of in paje code
   - Calibrate A/A noise on capoeira before any min_gain is used
-  - Manual Mac workflow with read-only permissions that checks out capoeira, runs under the GPU lock and uploads the ledger and kept patches
+  - Manual Mac workflow with read-only permissions and checkouts that do not persist credentials, which checks out capoeira, runs under the GPU lock and uploads the ledger and kept patches
   - A kept change is confirmed end to end before a person opens its pull request
 out_of_scope:
   - Editing the capoeira oracle, parity limits or tests
@@ -73,7 +73,7 @@ acs:
     threshold: ">= 10 rows"
   - id: AC-5
     layer: security
-    statement: The workflow holds no write token, validates its inputs, masks the home path and uploads no local path
+    statement: The workflow holds no write token, sets persist-credentials to false on every checkout, validates its inputs, masks the home path and uploads no local path
     oracle: review of the workflow and artifacts, actionlint and gitleaks
     recipe: actionlint .github/workflows/autoresearch.yml && gitleaks detect --no-git --source . --config .gitleaks.toml --no-banner --redact, then a scan of the downloaded artifacts for home paths and secrets
     threshold: "0 findings"
@@ -85,10 +85,10 @@ acs:
     threshold: "0 findings"
   - id: AC-7
     layer: sandbox
-    statement: On the Mac, a probe run under the sandbox fails to write outside its allowed directories, to read a credential file and to connect beyond loopback
-    oracle: the three probes are denied and recorded in the run log
+    statement: On the Mac, a probe run under the sandbox fails to write outside its allowed directories, to read a credential file or the git config, and to use any network from a gate
+    oracle: the every probe is denied and recorded in the run log
     recipe: manual workflow run on the Mac
-    threshold: "3 of 3 denied"
+    threshold: "4 of 4 denied"
   - id: AC-8
     layer: acceptance
     statement: A kept change gets an end-to-end run against the current main and a bench_ab/1 report, and is marked for promotion only when that run confirms it

@@ -4,11 +4,12 @@ spec: PAJ-S-006
 milestone: PAJ-M-V1.0
 repo: paje
 title: Port the benches, GPU clock reader and model server commands
-objective: Port the rest of ar.ts and the two Python tools to Bun/TS with their cases.
+objective: Port the rest of ar.ts, run_decode.py and gpufreq.py from llm-homelab at commit fab3880 to Bun/TS with their cases, and add the promotion rule.
 executor_hint: claude
 acs:
   - AC-1
   - AC-6
+  - AC-8
 anchors:
   - path: src/ar/gpu_clock.ts
     symbol: readGpuClock
@@ -27,6 +28,9 @@ tests_frozen:
   - tests/autoresearch_sandbox.test.ts
 verify_commands:
   - bun test
+  - actionlint .github/workflows/*.yml
+  - gitleaks detect --no-git --source . --config .gitleaks.toml --no-banner --redact
+  - test -z "$(git ls-files '*.py')"
 done_when: The ported cases pass offline.
 max_diff_lines: 750
 updated: "2026-12-30"
