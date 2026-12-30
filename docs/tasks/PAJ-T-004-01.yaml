@@ -1,0 +1,26 @@
+schema_version: task/1
+id: PAJ-T-004-01
+spec: PAJ-S-004
+milestone: PAJ-M-V0.4
+repo: paje
+title: Replace the copied rules with the released binary
+objective: Call pixies for the frozen-test rule and contract validation and delete the TypeScript copy.
+executor_hint: claude
+acs:
+  - AC-1
+  - AC-2
+anchors:
+  - path: src/evals/config_eval.ts
+    symbol: evaluateCapiRules
+    kind: function
+touch:
+  - src/evals/config_eval.ts
+  - tests/config_eval.test.ts
+  - .github/workflows/ci.yml
+  - mise.toml
+tests_frozen: []
+verify_commands:
+  - bun test
+done_when: No copy of the rule remains, tests pass with the released binary and CI validates with it.
+max_diff_lines: 750
+updated: "2026-12-30"

@@ -2,6 +2,9 @@
  * `$0` config regression evaluations for `AGENTS.md`, `REVIEW.md`, `SKILL.md`
  * frontmatter, and `capi` RED-first `tests_frozen` locks (pure Bun/TS, zero Python).
  */
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { evaluatePairedAB } from "../ar/stats";
 import type { BenchABReport, PairedObservation } from "../ar/types";
 import { parseJsonObjectContent, type InferencePort } from "./inference_port";
@@ -43,41 +46,6 @@ const SECRET_RE = /\b(?:sk|ghp|gho|ghs|glpat|AKIA)[A-Za-z0-9_-]{12,}\b/;
 function countLines(text: string): number {
   if (!text) return 0;
   return text.replace(/\r?\n$/, "").split(/\r?\n/).length;
-}
-
-function normRelPath(filePath: string): string {
-  return filePath.trim().replace(/\\/g, "/").replace(/^\.\//, "");
-}
-
-/** Parity with `chapeleira/crates/hkit-core/src/capi.rs`: `is_red_commit_subject`. */
-export function isRedCommitSubject(subject: string): boolean {
-  const lower = subject.trim().toLowerCase();
-  return (
-    lower.startsWith("red:") ||
-    lower.startsWith("test(red") ||
-    lower.startsWith("fix(red") ||
-    lower.includes("): red")
-  );
-}
-
-/** Parity with `chapeleira/crates/hkit-core/src/capi.rs`: `evaluate_frozen_test_edit`. */
-export function evaluateFrozenTestEdit(
-  targetPaths: readonly string[],
-  frozenPaths: readonly string[],
-  redCommitPresent: boolean,
-): { denied: boolean; ruleId?: string } {
-  if (!redCommitPresent || frozenPaths.length === 0 || targetPaths.length === 0) {
-    return { denied: false };
-  }
-  const normalizedFrozen = frozenPaths.map(normRelPath).filter((p) => p.length > 0);
-  for (const rawTarget of targetPaths) {
-    const target = normRelPath(rawTarget);
-    if (!target) continue;
-    if (normalizedFrozen.some((f) => target === f || target.endsWith(`/${f}`))) {
-      return { denied: true, ruleId: "HG-FROZEN-TEST" };
-    }
-  }
-  return { denied: false };
 }
 
 export function evaluateAgentsDoc(content: string): EvalCheckResult[] {
@@ -160,15 +128,68 @@ export function evaluateSkillDoc(name: string, content: string): EvalCheckResult
   ];
 }
 
+function run(cmd: string[], cwd: string, stdin?: string): { code: number; stderr: string } {
+  // No inherited GIT_* variable: a caller's GIT_DIR would send these commits to their repository.
+  const inherited = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")));
+  const env = {
+    ...inherited,
+    HOME: cwd,
+    HKIT_RED_COMMIT_PRESENT: "",
+    GIT_CONFIG_GLOBAL: "/dev/null",
+    GIT_CONFIG_NOSYSTEM: "1",
+  };
+  const proc = Bun.spawnSync(cmd, { cwd, env, stdin: stdin === undefined ? "ignore" : Buffer.from(stdin) });
+  return { code: proc.exitCode, stderr: proc.stderr.toString() };
+}
+
+/**
+ * Ask the released `pixies` hook whether editing each target is denied, in a throwaway repository
+ * holding one commit and one task that freezes the case's paths. The rule lives only in `pixies`.
+ */
+function frozenEditDenied(pixies: string, c: CapiRuleCase): boolean {
+  const repo = mkdtempSync(path.join(tmpdir(), "paje-capi-"));
+  try {
+    mkdirSync(path.join(repo, "docs/tasks"), { recursive: true });
+    writeFileSync(path.join(repo, "docs/tasks/case.yaml"), JSON.stringify({ tests_frozen: c.frozenPaths }));
+    const git = ["git", "-c", "user.email=paje@localhost", "-c", "user.name=paje", "-c", "core.hooksPath=/dev/null"];
+    for (const args of [["init", "-q", "-b", "main"], ["add", "-A"], ["commit", "-q", "--allow-empty-message", "-m", c.commitSubject]]) {
+      const step = run([...git, ...args], repo);
+      if (step.code !== 0) throw new Error(`git ${args[0]} failed: ${step.stderr.trim()}`);
+    }
+    return c.targetPaths.some((target) => {
+      const payload = {
+        tool_name: "Edit",
+        tool_input: { file_path: path.resolve(repo, target), old_string: "a", new_string: "b" },
+        cwd: repo,
+        session_id: "paje-capi",
+      };
+      const hook = run([pixies, "hook", "pre", "--host", "claude"], repo, JSON.stringify(payload));
+      if (hook.code === 0) return false;
+      // Any other refusal is an error, not a verdict about the frozen test.
+      if (hook.code === 2 && hook.stderr.includes("HG-FROZEN-TEST")) return true;
+      throw new Error(`pixies hook pre exited ${hook.code}: ${hook.stderr.trim()}`);
+    });
+  } finally {
+    rmSync(repo, { recursive: true, force: true });
+  }
+}
+
 export function evaluateCapiRules(cases: readonly CapiRuleCase[]): EvalCheckResult[] {
+  if (cases.length === 0) return [];
+  // Resolved here, because the hook runs with the throwaway repository as its working directory.
+  const found = process.env.PIXIES_BIN || Bun.which("pixies");
+  // A bare name stays a PATH lookup; only a path is made absolute.
+  const pixies = !found ? null : found.includes("/") ? path.resolve(found) : Bun.which(found);
+  if (!pixies) {
+    throw new Error("capi evals need pixies: install it with quilombo/scripts/install_pixies.sh or set PIXIES_BIN");
+  }
   return cases.map((c) => {
-    const red = isRedCommitSubject(c.commitSubject);
-    const decision = evaluateFrozenTestEdit(c.targetPaths, c.frozenPaths, red);
+    const denied = frozenEditDenied(pixies, c);
     return {
       suite: "capi_rules",
       name: c.name,
-      passed: decision.denied === c.expectDenied,
-      reason: `red=${red} denied=${decision.denied} expected=${c.expectDenied}`,
+      passed: denied === c.expectDenied,
+      reason: `denied=${denied} expected=${c.expectDenied}`,
     };
   });
 }

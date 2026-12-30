@@ -1,0 +1,40 @@
+schema_version: spec/1
+id: PAJ-S-004
+repo: paje
+app: arena
+milestone: PAJ-M-V0.4
+title: Use the released pixies instead of copies of its rules
+why: ADR-015 keeps one implementation of the frozen-test rule and of contract validation, shared as a released binary.
+delivery: implemented-unverified
+risk_class: medium
+owner_only: false
+depends_on:
+  - PAJ-S-002
+in_scope:
+  - The capi config evals ask pixies hook pre instead of a TypeScript copy of the rule
+  - CI installs the pinned release and validates contracts with it
+out_of_scope:
+  - Changing the frozen-test rule itself
+anchors:
+  - path: src/evals/config_eval.ts
+    symbol: evaluateCapiRules
+    kind: function
+verify_layers:
+  - unit
+  - ci
+acs:
+  - id: AC-1
+    layer: unit
+    statement: The capi evals report what pixies decides and fail when it is missing or errors
+    oracle: bun test with the released binary
+    recipe: bun test tests/config_eval.test.ts
+    threshold: "100% pass"
+  - id: AC-2
+    layer: ci
+    statement: The adlc-and-test job validates contracts with the released binary
+    oracle: check run on the pull request
+    recipe: open the pull request
+    threshold: "green"
+tasks:
+  - PAJ-T-004-01
+updated: "2026-12-30"
