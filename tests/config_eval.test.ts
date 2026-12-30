@@ -64,6 +64,8 @@ describe("config regression deterministic evals", () => {
     for (const result of evaluateCapiRules(cases)) {
       expect(result).toMatchObject({ passed: true });
     }
+    // An empty commit subject is an ordinary, non-RED commit.
+    expect(evaluateCapiRules([{ ...cases[0], name: "empty_subject", commitSubject: "" }])[0].passed).toBe(true);
     // A missing or broken pixies is an error, never a pass.
     const saved = process.env.PIXIES_BIN;
     try {

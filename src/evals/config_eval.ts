@@ -152,7 +152,7 @@ function frozenEditDenied(pixies: string, c: CapiRuleCase): boolean {
     mkdirSync(path.join(repo, "docs/tasks"), { recursive: true });
     writeFileSync(path.join(repo, "docs/tasks/case.yaml"), JSON.stringify({ tests_frozen: c.frozenPaths }));
     const git = ["git", "-c", "user.email=paje@localhost", "-c", "user.name=paje", "-c", "core.hooksPath=/dev/null"];
-    for (const args of [["init", "-q", "-b", "main"], ["add", "-A"], ["commit", "-q", "-m", c.commitSubject]]) {
+    for (const args of [["init", "-q", "-b", "main"], ["add", "-A"], ["commit", "-q", "--allow-empty-message", "-m", c.commitSubject]]) {
       const step = run([...git, ...args], repo);
       if (step.code !== 0) throw new Error(`git ${args[0]} failed: ${step.stderr.trim()}`);
     }
@@ -178,7 +178,8 @@ export function evaluateCapiRules(cases: readonly CapiRuleCase[]): EvalCheckResu
   if (cases.length === 0) return [];
   // Resolved here, because the hook runs with the throwaway repository as its working directory.
   const found = process.env.PIXIES_BIN || Bun.which("pixies");
-  const pixies = found ? path.resolve(found) : null;
+  // A bare name stays a PATH lookup; only a path is made absolute.
+  const pixies = !found ? null : found.includes("/") ? path.resolve(found) : Bun.which(found);
   if (!pixies) {
     throw new Error("capi evals need pixies: install it with quilombo/scripts/install_pixies.sh or set PIXIES_BIN");
   }
