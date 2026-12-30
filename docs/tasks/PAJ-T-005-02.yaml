@@ -1,0 +1,35 @@
+schema_version: task/1
+id: PAJ-T-005-02
+spec: PAJ-S-005
+milestone: PAJ-M-V1.0
+repo: paje
+title: Port the run command with the patch list proposer
+objective: Run each candidate in a disposable worktree with gates, paired measurements and budgets, then keep or revert and write the ledger, patches and records.
+executor_hint: claude
+acs:
+  - AC-3
+  - AC-4
+  - AC-7
+anchors:
+  - path: src/ar/loop.ts
+    symbol: runLoop
+    kind: file_new
+  - path: src/ar/cli.ts
+    symbol: main
+    kind: function
+touch:
+  - src/ar/loop.ts
+  - src/ar/cli.ts
+  - tests/autoresearch_loop.test.ts
+  - tests/fixtures/autoresearch
+tests_frozen:
+  - tests/autoresearch_core.test.ts
+  - tests/autoresearch_program.test.ts
+verify_commands:
+  - bun test
+  - actionlint .github/workflows/*.yml
+  - gitleaks detect --no-git --source . --config .gitleaks.toml --no-banner --redact
+  - test -z "$(git ls-files '*.py')"
+done_when: The old fixtures give the same verdicts on three runs and no exploit candidate is kept.
+max_diff_lines: 750
+updated: "2026-12-30"

@@ -1,0 +1,48 @@
+schema_version: milestone/1
+id: PAJ-M-V1.0
+version: v1.0
+kind: improvement
+repo: paje
+scope: repo
+parent_milestone: LAG-M-V1.0
+title: The Proven Autoresearch Loop Running Again Against capoeira
+objective: Move the llm-homelab autoresearch loop into paje and run it unattended against capoeira with the same guarantees.
+depends_on:
+  - PAJ-M-V0.2
+in_scope:
+  - Port of the supervisor, bench and model server code
+  - capoeira target contracts, replay patches and the Mac workflow
+out_of_scope:
+  - Auto-merging autoresearch pull requests
+  - Editing target engines' oracles, tests or ratchets
+exit_criteria:
+  - id: EC-1
+    statement: The replay patches give KEEP, REVERT, REVERT and SCOPE on two runs against capoeira
+    metric: replay_verdict_match
+    threshold: "100%"
+    proof: results ledger of both Mac runs
+  - id: EC-2
+    statement: One run with the local model writes a ledger of at least 10 rows under the sandbox, at least one of them a candidate that was built and measured
+    metric: real_run_ledger_rows
+    threshold: ">= 10"
+    proof: ledger and summary of the Mac run
+  - id: EC-3
+    statement: No kept change is promoted without an end-to-end confirmation against the current main
+    metric: unconfirmed_promotions
+    threshold: "0"
+    proof: bench_ab/1 report of each kept change, or a summary saying none was kept
+nfr_tradeoffs:
+  improves:
+    - Engine gains are searched and measured without the owner watching
+  degrades:
+    - The arena runs model-written code and spends GPU time on rejected candidates
+  mitigation: A sandbox is mandatory for model proposers, every budget is bounded and the owner merges every kept change.
+specs:
+  - PAJ-S-005
+  - PAJ-S-006
+status: planned
+related:
+  - Xbuka/lago docs/adr/ADR-019-autoresearch-loop-in-paje.md
+  - docs/intent.md
+  - docs/vision/VISION.md
+updated: "2026-12-30"

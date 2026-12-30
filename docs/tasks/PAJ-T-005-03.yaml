@@ -1,0 +1,44 @@
+schema_version: task/1
+id: PAJ-T-005-03
+spec: PAJ-S-005
+milestone: PAJ-M-V1.0
+repo: paje
+title: Port the loopback model proposer and the mandatory sandbox
+objective: Ask a local model for one full-file change per iteration, run its code only under the macOS sandbox and document the commands.
+executor_hint: claude
+acs:
+  - AC-5
+  - AC-6
+  - AC-7
+  - AC-8
+anchors:
+  - path: src/ar/proposer.ts
+    symbol: ProposerPort
+    kind: file_new
+  - path: src/ar/sandbox.ts
+    symbol: seatbeltProfile
+    kind: file_new
+  - path: src/ar/loop.ts
+    symbol: runLoop
+    kind: function
+touch:
+  - src/ar/proposer.ts
+  - src/ar/sandbox.ts
+  - src/ar/loop.ts
+  - src/ar/cli.ts
+  - tests/autoresearch_proposer.test.ts
+  - tests/autoresearch_sandbox.test.ts
+  - README.md
+tests_frozen:
+  - tests/autoresearch_core.test.ts
+  - tests/autoresearch_program.test.ts
+  - tests/autoresearch_loop.test.ts
+verify_commands:
+  - bun test
+  - actionlint .github/workflows/*.yml
+  - gitleaks detect --no-git --source . --config .gitleaks.toml --no-banner --redact
+  - test -z "$(git ls-files '*.py')"
+  - for w in "ar check" "ar run" KEEP REVERT SCOPE TIMEOUT CRASH NOPROPOSAL; do grep -q "$w" README.md || exit 1; done
+done_when: Scripted answers give the expected rows and a model proposer refuses to run without a sandbox.
+max_diff_lines: 750
+updated: "2026-12-30"

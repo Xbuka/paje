@@ -1,0 +1,109 @@
+schema_version: spec/1
+id: PAJ-S-006
+repo: paje
+app: arena
+milestone: PAJ-M-V1.0
+title: Run the ported loop against capoeira on the Mac
+why: The benches, contracts and workflow that made the loop work are tied to the old engine tree and partly written in Python.
+delivery: approved
+risk_class: high
+owner_only: true
+depends_on:
+  - PAJ-S-005
+in_scope:
+  - Port the GPU timestamp bench, the two-binary end-to-end bench, the smoke then full gates funnel and the model server start and stop from bench/autoresearch/ar.ts in llm-homelab at commit fab3880
+  - Port bench/decode_bench/run_decode.py and bench/tools/gpufreq.py from the same commit to Bun/TS, keeping paired nonces and the clock drift guard
+  - Target contracts and replay patches for capoeira paths, with gate list, lock and metric in the contract instead of in paje code
+  - Calibrate A/A noise on capoeira before any min_gain is used
+  - Manual Mac workflow with read-only permissions and checkouts that do not persist credentials, which checks out capoeira, runs under the GPU lock and uploads the ledger and kept patches
+  - A kept change is confirmed end to end before a person opens its pull request, and that build and run are sandboxed like any other candidate run
+  - Every workflow run, replay, model and confirmation alike, requires isolation and fails closed without a sandbox
+  - The workflow scans the artifacts for secrets, home paths, private hostnames and private IP addresses before uploading them and uploads nothing when the scan fails
+out_of_scope:
+  - Editing the capoeira oracle, parity limits or tests
+  - Scheduled or continuous runs
+  - Opening pull requests from the runner
+  - Any Python
+anchors:
+  - path: src/ar/paired.ts
+    symbol: runPairedBench
+    kind: function
+  - path: src/ar/gates.ts
+    symbol: CargoGateRunner
+    kind: class
+  - path: src/ar/gpu_clock.ts
+    symbol: readGpuClock
+    kind: file_new
+  - path: .github/workflows/autoresearch.yml
+    symbol: autoresearch
+    kind: file_new
+  - repo: capoeira
+    path: crates/gpu/tests/v14_verify.rs
+    symbol: v14_gpu_ts_probe
+    kind: test
+verify_layers:
+  - unit
+  - perf
+  - security
+  - sandbox
+  - acceptance
+  - ci
+acs:
+  - id: AC-1
+    layer: unit
+    statement: Bench output parsing, clock drift guard and funnel decisions match the old cases
+    oracle: ported tests of ar.ts
+    recipe: bun test
+    threshold: "100% pass"
+  - id: AC-2
+    layer: perf
+    statement: A/A runs on capoeira give the noise bound and min_gain written into the contracts
+    oracle: calibration report
+    recipe: paired A/A on the Mac under the GPU lock
+    threshold: "0 false keeps"
+  - id: AC-3
+    layer: acceptance
+    statement: Replay patches, built so the known gain applies on a base without it, give KEEP, REVERT, REVERT and SCOPE on two runs
+    oracle: both ledgers
+    recipe: manual workflow run on the Mac, twice
+    threshold: "2 of 2 runs"
+  - id: AC-4
+    layer: acceptance
+    statement: One local model run writes at least 10 ledger rows under the sandbox, at least one of them a candidate that was built and measured
+    oracle: ledger and summary of the run
+    recipe: manual workflow run on the Mac
+    threshold: ">= 10 rows"
+  - id: AC-5
+    layer: security
+    statement: The workflow holds no write token, sets persist-credentials to false on every checkout, validates its inputs, masks the home path, requires isolation for every run, and scans the artifacts before upload so that a secret, a local path, a private hostname or a private IP address fails the run and nothing is uploaded
+    oracle: review of the workflow and artifacts, actionlint and gitleaks
+    recipe: actionlint .github/workflows/autoresearch.yml && gitleaks detect --no-git --source . --config .gitleaks.toml --no-banner --redact, then a test of the pre-upload scan step with a seeded fake secret, fake home path, fake private hostname and fake private IP address, and a scan of the downloaded artifacts
+    threshold: "0 findings"
+  - id: AC-6
+    layer: ci
+    statement: The suite passes and no Python file is tracked
+    oracle: all checks exit 0
+    recipe: bun test && test -z "$(git ls-files '*.py')"
+    threshold: "0 findings"
+  - id: AC-7
+    layer: sandbox
+    statement: On the Mac, probes under the gate profile and under the measurement profile cannot write outside the allowed directories, read a credential file, the git config or the runner credential files, or connect beyond loopback, and a gate probe cannot use loopback either
+    oracle: each probe is recorded in the run log with its profile and result
+    recipe: manual workflow run on the Mac
+    threshold: "every forbidden probe denied, loopback allowed only under the measurement profile"
+  - id: AC-8
+    layer: unit
+    statement: A kept change is marked for promotion only when an end-to-end run against the current main confirms it
+    oracle: offline test of the promotion rule
+    recipe: bun test
+    threshold: "0 unconfirmed changes marked for promotion"
+  - id: AC-9
+    layer: acceptance
+    statement: Every kept change of the model run has a sandboxed end-to-end run against the current main with its bench_ab/1 report, and a run that keeps nothing says so in the summary
+    oracle: summary and reports of the run
+    recipe: manual workflow run on the Mac
+    threshold: "0 kept changes without a report"
+tasks:
+  - PAJ-T-006-01
+  - PAJ-T-006-02
+updated: "2026-12-30"
