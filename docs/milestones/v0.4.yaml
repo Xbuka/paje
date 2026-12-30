@@ -28,6 +28,7 @@ nfr_tradeoffs:
   mitigation: Refuse unmeasured costs and report inconclusive below the minimum pair count.
 specs:
   - PAJ-S-003
+  - PAJ-S-004
 status: active
 related:
   - docs/intent.md

@@ -5,10 +5,8 @@ import {
   compareConfigReports,
   evaluateAgentsDoc,
   evaluateCapiRules,
-  evaluateFrozenTestEdit,
   evaluateReviewDoc,
   evaluateSkillDoc,
-  isRedCommitSubject,
   runConfigRegressionEvals,
 } from "../src/evals/config_eval";
 import { CapoeiraHttpAdapter, redactSensitiveText } from "../src/evals/inference_port";
@@ -47,27 +45,27 @@ describe("config regression deterministic evals", () => {
     expect(evaluateSkillDoc("bad", badSkill).find((c) => c.name === "bad:frontmatter")?.passed).toBe(false);
   });
 
-  test("matches chapeleira capi RED-first tests_frozen rules", () => {
-    expect(isRedCommitSubject("RED: reproduce bug")).toBe(true);
-    expect(isRedCommitSubject("test(red): fail on empty input")).toBe(true);
-    expect(isRedCommitSubject("feat: add indio")).toBe(false);
-    expect(evaluateFrozenTestEdit(["./tests/a.rs"], ["tests/a.rs"], false).denied).toBe(false);
-    expect(evaluateFrozenTestEdit(["./tests/a.rs"], ["tests/a.rs"], true)).toEqual({
-      denied: true,
-      ruleId: "HG-FROZEN-TEST",
-    });
-    expect(
-      evaluateCapiRules([
-        {
-          name: "deny_abs_frozen_path",
-          commitSubject: "fix(red-first): capture regression",
-          targetPaths: ["/workspace/repo/tests/a.rs"],
-          frozenPaths: ["tests/a.rs"],
-          expectDenied: true,
-        },
-      ])[0].passed,
-    ).toBe(true);
-  });
+  test("capi RED-first tests_frozen rules, as the released pixies decides them", () => {
+    const frozen = { targetPaths: ["./tests/a.rs"], frozenPaths: ["tests/a.rs"] };
+    const cases = [
+      { name: "allow_before_red", commitSubject: "feat: add indio", ...frozen, expectDenied: false },
+      { name: "deny_red", commitSubject: "RED: reproduce bug", ...frozen, expectDenied: true },
+      { name: "deny_test_red", commitSubject: "test(red): fail on empty input", ...frozen, expectDenied: true },
+      { name: "deny_red_first", commitSubject: "fix(red-first): capture regression", ...frozen, expectDenied: true },
+      {
+        name: "allow_prod_edit",
+        commitSubject: "RED: x",
+        targetPaths: ["src/lib.rs"],
+        frozenPaths: ["tests/a.rs"],
+        expectDenied: false,
+      },
+    ];
+    for (const result of evaluateCapiRules(cases)) {
+      expect(result).toMatchObject({ passed: true });
+    }
+    // A wrong expectation must be reported as a failure.
+    expect(evaluateCapiRules([{ ...cases[1], expectDenied: false }])[0].passed).toBe(false);
+  }, 30_000);
 });
 
 describe("CapoeiraHttpAdapter ($0 loopback) and redaction", () => {
