@@ -11,7 +11,7 @@ actionlint = "1.7.12"
 postinstall = "lefthook install"
 
 [tasks.test]
-description = "Run Bun/TS unit and offline contract test suites"
+description = "Run Bun/TS unit and offline contract test suites (capi evals need pixies on PATH or PIXIES_BIN)"
 run = "bun test"
 
 [tasks.ar]
