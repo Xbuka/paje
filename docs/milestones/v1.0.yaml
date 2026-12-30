@@ -22,7 +22,7 @@ exit_criteria:
     threshold: "100%"
     proof: results ledger of both Mac runs
   - id: EC-2
-    statement: One run with the local model writes a ledger of at least 10 rows under the sandbox
+    statement: One run with the local model writes a ledger of at least 10 rows under the sandbox, at least one of them a candidate that was built and measured
     metric: real_run_ledger_rows
     threshold: ">= 10"
     proof: ledger and summary of the Mac run

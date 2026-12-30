@@ -17,6 +17,7 @@ in_scope:
   - Calibrate A/A noise on capoeira before any min_gain is used
   - Manual Mac workflow with read-only permissions and checkouts that do not persist credentials, which checks out capoeira, runs under the GPU lock and uploads the ledger and kept patches
   - A kept change is confirmed end to end before a person opens its pull request, and that build and run are sandboxed like any other candidate run
+  - Every workflow run, replay, model and confirmation alike, requires isolation and fails closed without a sandbox
   - The workflow scans the artifacts for secrets and home paths before uploading them and uploads nothing when the scan fails
 out_of_scope:
   - Editing the capoeira oracle, parity limits or tests
@@ -74,9 +75,9 @@ acs:
     threshold: ">= 10 rows"
   - id: AC-5
     layer: security
-    statement: The workflow holds no write token, sets persist-credentials to false on every checkout, validates its inputs, masks the home path and uploads no local path
+    statement: The workflow holds no write token, sets persist-credentials to false on every checkout, validates its inputs, masks the home path, requires isolation for every run, and scans the artifacts before upload so that a secret or a local path fails the run and nothing is uploaded
     oracle: review of the workflow and artifacts, actionlint and gitleaks
-    recipe: actionlint .github/workflows/autoresearch.yml && gitleaks detect --no-git --source . --config .gitleaks.toml --no-banner --redact, then a scan of the downloaded artifacts for home paths and secrets
+    recipe: actionlint .github/workflows/autoresearch.yml && gitleaks detect --no-git --source . --config .gitleaks.toml --no-banner --redact, then a test of the pre-upload scan step with a seeded fake secret and a seeded fake home path, and a scan of the downloaded artifacts
     threshold: "0 findings"
   - id: AC-6
     layer: ci
