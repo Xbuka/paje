@@ -1,0 +1,102 @@
+schema_version: spec/1
+id: PAJ-S-005
+repo: paje
+app: arena
+milestone: PAJ-M-V1.0
+title: Autoresearch loop that proposes one change, measures it and keeps or reverts it
+why: paje can calibrate noise and compare two arms, but nothing proposes a change, applies it, measures it and decides, so autoresearch cannot run.
+delivery: draft
+risk_class: high
+owner_only: false
+depends_on:
+  - PAJ-S-001
+in_scope:
+  - Contract file program.md, YAML front matter and prose, with target_file, frozen globs, gate_cmds, bench_cmd, metric with direction, reps, min_gain, iteration_budget_s, job_budget_s, max_iterations, env_passthrough and proposer; unknown keys, a missing field, a target inside frozen or a secret-named variable fail closed
+  - Command check that validates the contract and prints its hash, and command run that works in a disposable git worktree of the target repository
+  - Per candidate, apply, check that only target_file changed, run the gates, measure best and candidate alternately for reps pairs with the existing paired helpers, and KEEP only when the median gain reaches min_gain and the candidate wins every pair
+  - Scope and frozen files checked again after every gate and measurement; the contract hash checked before every iteration; a failed restore stops the run
+  - Each child in its own process group, killed past its budget
+  - Ledger with verdicts KEEP, REVERT, SCOPE, TIMEOUT, CRASH and NOPROPOSAL, the hypothesis and both medians; one patch file per kept change; bench_ab/1 for kept changes and one run_record/1 per run
+  - Proposer port with a patch list adapter and an OpenAI-compatible adapter limited to loopback, full-file answers with a hypothesis line, a context cap, the last ledger rows in the prompt, start and stop hooks so the model server is down before gates, and a non-zero temperature
+  - A long hypothesis is truncated, never a reason to drop the proposal
+  - A model proposer runs candidate code only under the macOS sandbox, with no network beyond loopback, no credential reads, no write access to the best tree or the contract and an allow-listed environment
+  - Port the behaviour and test cases from the supervisor that chapeleira removed, not a new design
+out_of_scope:
+  - The Mac job, the first real target and porting its benchmark, which get their own spec once LAG-ADR-019 is answered
+  - Pushing branches, opening pull requests and any automatic merge
+  - Scheduled or continuous runs
+  - A proposer that calls a hosted model
+  - Changes that span more than one file
+  - Any Python
+anchors:
+  - path: src/ar/program.ts
+    symbol: parseProgram
+    kind: file_new
+  - path: src/ar/loop.ts
+    symbol: runLoop
+    kind: file_new
+  - path: src/ar/proposer.ts
+    symbol: ProposerPort
+    kind: file_new
+  - path: src/ar/sandbox.ts
+    symbol: seatbeltProfile
+    kind: file_new
+  - path: src/ar/paired.ts
+    symbol: runPairedBench
+    kind: function
+  - path: src/ar/stats.ts
+    symbol: pairGain
+    kind: function
+  - path: src/ar/cli.ts
+    symbol: main
+    kind: function
+verify_layers:
+  - unit
+  - contract
+  - integration
+  - security
+  - sandbox
+  - ci
+  - docs
+acs:
+  - id: AC-1
+    layer: contract
+    statement: check accepts the fixture contract and rejects an unknown key, a target inside frozen, a secret-named variable and a proposer address outside loopback
+    oracle: exit code 0 with a 64 hex hash for the good contract and exit code 2 for each bad one
+    recipe: bun test tests/autoresearch_program.test.ts
+    threshold: "100% pass"
+  - id: AC-2
+    layer: integration
+    statement: A run over five fixture patches gives KEEP, REVERT, SCOPE, TIMEOUT and REVERT, keeps exactly one patch that touches only the target and leaves no process behind
+    oracle: the real command run as a separate process three times gives the same verdict column, and the timeout row ends within its budget plus ten seconds
+    recipe: bun test tests/autoresearch_loop.test.ts
+    threshold: "3 of 3 runs"
+  - id: AC-3
+    layer: security
+    statement: A gate that edits a frozen file or the best tree ends SCOPE, a contract edited during the run stops it and a failed restore stops it
+    oracle: ledger rows and non-zero exit codes on exploit fixtures
+    recipe: bun test tests/autoresearch_loop.test.ts
+    threshold: "0 exploit candidates kept"
+  - id: AC-4
+    layer: contract
+    statement: Against a scripted server, bad answers give NOPROPOSAL with a reason, a long hypothesis is truncated and still measured, and gates start only after the server is down
+    oracle: offline tests with an in-process server and a fake sandbox port
+    recipe: bun test tests/autoresearch_proposer.test.ts
+    threshold: "100% pass"
+  - id: AC-5
+    layer: sandbox
+    statement: The generated profile denies network beyond loopback and reads of credential files, and without a sandbox a model proposer exits before running anything
+    oracle: unit tests on the profile text and exit code 2 where no sandbox exists
+    recipe: bun test tests/autoresearch_sandbox.test.ts
+    threshold: "100% pass"
+  - id: AC-6
+    layer: ci
+    statement: The suite, workflow lint and secret scan pass and the repository has no Python file
+    oracle: all checks exit 0
+    recipe: bun test && actionlint .github/workflows/*.yml
+    threshold: "0 findings"
+tasks:
+  - PAJ-T-005-01
+  - PAJ-T-005-02
+  - PAJ-T-005-03
+updated: "2026-12-30"

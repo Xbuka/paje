@@ -1,0 +1,35 @@
+schema_version: task/1
+id: PAJ-T-005-03
+spec: PAJ-S-005
+milestone: PAJ-M-V1.0
+repo: paje
+title: Add the loopback model proposer and the mandatory sandbox
+objective: Ask a local model for one full-file change per iteration and run its code only under the macOS sandbox.
+executor_hint: claude
+acs:
+  - AC-4
+  - AC-5
+  - AC-6
+anchors:
+  - path: src/ar/proposer.ts
+    symbol: ProposerPort
+    kind: file_new
+  - path: src/ar/sandbox.ts
+    symbol: seatbeltProfile
+    kind: file_new
+  - path: src/ar/proxy.ts
+    symbol: startProposerProxy
+    kind: function
+touch:
+  - src/ar/proposer.ts
+  - src/ar/sandbox.ts
+  - src/ar/loop.ts
+  - tests/autoresearch_proposer.test.ts
+  - tests/autoresearch_sandbox.test.ts
+tests_frozen:
+  - tests/autoresearch_loop.test.ts
+verify_commands:
+  - bun test
+done_when: Scripted answers give the expected rows and a model proposer refuses to run without a sandbox.
+max_diff_lines: 750
+updated: "2026-12-30"
