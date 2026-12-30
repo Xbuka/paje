@@ -4,6 +4,7 @@
 - **Role:** Neutral benchmark arena and paired autoresearch runner (`paired_bench`, A/A noise calibration, `min_gain`, 8 confirmation gates).
 
 ## Commands
+- After cloning, run `mise install` before the first commit: it installs the secret-scan Git hook.
 - Secret scan: `gitleaks detect --no-git --source . --config .gitleaks.toml --no-banner --redact`
 - When arena suites migrate in `v0.2`: `bun test`
 
