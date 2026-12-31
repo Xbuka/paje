@@ -5,7 +5,7 @@ app: arena
 milestone: PAJ-M-V0.4
 title: Use the released pixies instead of copies of its rules
 why: ADR-015 keeps one implementation of the frozen-test rule and of contract validation, shared as a released binary.
-delivery: implemented-unverified
+delivery: verified
 risk_class: medium
 owner_only: false
 depends_on:
@@ -37,4 +37,4 @@ acs:
     threshold: "green"
 tasks:
   - PAJ-T-004-01
-updated: "2026-12-30"
+updated: "2026-12-31"
